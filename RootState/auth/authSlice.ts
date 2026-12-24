@@ -1,0 +1,1 @@
+// Estado : checking / authenticated / not=authenticated 

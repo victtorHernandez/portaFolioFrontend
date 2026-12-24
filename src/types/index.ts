@@ -1,0 +1,69 @@
+
+
+export type AuthStatus = 'checking' | 'authenticated' | 'not-authenticated';
+
+export interface AuthUser {
+    uid: string;
+    email: string;
+}
+
+export interface LoginResponse {
+    token: string;
+    user: AuthUser;
+}
+
+export interface MeResponse {
+    user: AuthUser;
+}
+
+export interface MultiLangText {
+    es?: string;
+    en?: string;
+    [key: string]: string | undefined;
+}
+
+export interface Profile{
+    id: string;
+    fullName: string;
+    avatarUrl: string | null;
+    headline: MultiLangText;
+    bio: MultiLangText;
+    languages: string[];
+    contactEmail: string;
+    phone: string | null;
+    location: string | null;
+    githubUrl: string | null;
+    linkedinUrl: string | null;
+    updateAt?: string;
+}
+
+
+export interface ProfileResponse {
+    ok: boolean;
+    profile?: Profile;
+}
+
+export interface Project {
+    id: string;
+    slug: string;
+    title: MultiLangText;
+    description: MultiLangText;
+    coverImageUrl: string;
+    skills: string[];
+    demoUrl: string | null;
+    repoUrl: string | null;
+    published: boolean;
+    createdAt?: string;
+    updatedAt: string;
+}
+
+
+export interface ProjectsResponse {
+    ok: boolean;
+    projects: Project[];
+}
+
+export interface ProjectResponse{
+    ok: boolean;
+    project: Project;
+}

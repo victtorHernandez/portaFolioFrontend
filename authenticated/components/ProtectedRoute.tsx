@@ -1,0 +1,1 @@
+// protege /admin y redirige a /login

@@ -1,0 +1,1 @@
+// Configuracion ded redux toolkit + tipos
