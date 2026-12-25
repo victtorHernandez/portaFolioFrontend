@@ -1,6 +1,7 @@
 // Pantalla de administración del perfil.
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 
 import { portfolioApi } from '../api/portfolioApi';
 import { useAuthStore } from '../hooks/useAuthStore';
@@ -137,6 +138,9 @@ export const AdminProfilePage = () => {
                 <button type="button" onClick={startLogout}>
                     Cerrar sesión
                 </button>
+                <Link to="/admin/projects">Gestionar proyectos</Link>
+                <Link to="/admin/projects" className="btn-secondary">
+                Gestionar proyectos</Link>
             </header>
 
             <form onSubmit={handleSubmit}>

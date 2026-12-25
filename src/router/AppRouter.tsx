@@ -5,9 +5,12 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { useAuthStore } from '../hooks/useAuthStore';
 import { AdminProfilePage } from '../pages/AdminProfilePage';
+import { AdminProjectsPage } from '../pages/AdminProjectsPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProjectDetailPage } from '../pages/ProjectDetailPage';
+
+
 
 export const AppRouter = () => {
     const { status, checkAuthToken } = useAuthStore();
@@ -21,7 +24,6 @@ export const AppRouter = () => {
     if (status === 'checking') {
         return <p>Cargando sesión...</p>;
     }
-
     return (
         <Routes>
             <Route
@@ -32,9 +34,9 @@ export const AppRouter = () => {
                         : <LoginPage />
                 }
             />
-            
             <Route element={<ProtectedRoute />}>
                 <Route path="/admin" element={<AdminProfilePage />} />
+                <Route path="/admin/projects" element={<AdminProjectsPage />} />
             </Route>
 
             <Route path="/" element={<HomePage />} />

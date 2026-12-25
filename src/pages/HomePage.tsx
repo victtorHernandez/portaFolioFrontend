@@ -5,6 +5,7 @@ import { CustomDropdown } from '../components/CustomDropdown';
 import { ProjectCard } from '../components/ProjectCard';
 import type {Profile, ProfileResponse, Project, ProjectsResponse} from '../types';
 import type { AxiosError } from 'axios';
+import {ContactForm} from '../components/ContactForm';
 
 export const HomePage = () =>{
     const [profile, setProfile] = useState<Profile | null>(null);
@@ -156,6 +157,7 @@ export const HomePage = () =>{
                 </div>
               )}
             </section>
+            <ContactForm lang={lang}/>
         </main>
     );
 };

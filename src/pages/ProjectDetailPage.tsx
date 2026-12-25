@@ -1,76 +1,113 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-
 import { portfolioApi } from '../api/portfolioApi';
 import type { Project, ProjectResponse } from '../types';
 
 export const ProjectDetailPage = () => {
-    const { slug } = useParams<{ slug: string }>();
-    const [project, setProject] = useState<Project | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+  const { slug } = useParams<{ slug: string }>();
+  const [project, setProject] = useState<Project | null>(null);
+  const [lang, setLang] = useState<'es' | 'en'>('es');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        let isActive = true;
+  useEffect(() => {
+    const fetchProject = async () => {
+      if (!slug) return;
+      try {
+        setLoading(true);
+        const { data } = await portfolioApi.get<ProjectResponse>(`/projects/${slug}`);
+        setProject(data.project);
+      } catch {
+        setError('No se encontró el proyecto solicitado.');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-        const fetchProject = async () => {
-            if (!slug) {
-                setError('Proyecto no encontrado.');
-                setLoading(false);
-                return;
-            }
+    fetchProject();
+  }, [slug]);
 
-            try {
-                const { data } = await portfolioApi.get<ProjectResponse>(
-                    `/projects/${encodeURIComponent(slug)}`
-                );
-                if (isActive) {
-                    setProject(data.project ?? null);
-                }
-            } catch {
-                if (isActive) {
-                    setError('No se pudo cargar el proyecto.');
-                }
-            } finally {
-                if (isActive) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        void fetchProject();
-
-        return () => {
-            isActive = false;
-        };
-    }, [slug]);
-
-    if (loading) {
-        return <main className="container"><p>Cargando proyecto...</p></main>;
-    }
-
-    if (error || !project) {
-        return (
-            <main className="container">
-                <p role="alert">{error || 'Proyecto no encontrado.'}</p>
-                <Link to="/">Volver al inicio</Link>
-            </main>
-        );
-    }
-
-    const title = project.title?.es || project.slug;
-    const description = project.description?.es || '';
-
+  if (loading) {
     return (
-        <main className="container">
-            <Link to="/">Volver al inicio</Link>
-            <article>
-                <h1>{title}</h1>
-                {project.coverImageUrl && (
-                    <img src={project.coverImageUrl} alt={title} />
-                )}
-                <p>{description}</p>
-            </article>
-        </main>
+      <main className="container">
+        <p>Cargando proyecto...</p>
+      </main>
     );
+  }
+
+  if (error || !project) {
+    return (
+      <main className="container">
+        <p role="alert">{error || 'Proyecto no disponible.'}</p>
+        <Link to="/" className="btn-link">
+          ← Volver al portafolio
+        </Link>
+      </main>
+    );
+  }
+
+  const title = project.title[lang] || project.title.es || project.slug;
+  const description = project.description[lang] || project.description.es || '';
+
+  return (
+    <main className="container detail-page">
+      <header className="detail-page__header">
+        <Link to="/" className="btn-link">
+          ← Volver
+        </Link>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => setLang((prev) => (prev === 'es' ? 'en' : 'es'))}
+        >
+          {lang === 'es' ? 'Ver en EN' : 'Ver en ES'}
+        </button>
+      </header>
+
+      <article className="detail-card">
+        <img
+          src={project.coverImageUrl}
+          alt={title}
+          className="detail-card__image"
+        />
+
+        <div className="detail-card__content">
+          <h1>{title}</h1>
+
+          <ul className="project-card__skills">
+            {project.skills.map((skill) => (
+              <li key={skill} className="skill-badge">
+                {skill}
+              </li>
+            ))}
+          </ul>
+
+          <p className="detail-card__description">{description}</p>
+
+          <div className="detail-card__links">
+            {project.demoUrl && (
+              <a
+                href={project.demoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary"
+              >
+                Ver Demo
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary"
+              >
+                Ver Repositorio
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </main>
+  );
 };
