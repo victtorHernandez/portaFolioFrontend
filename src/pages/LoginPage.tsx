@@ -1,10 +1,14 @@
 
 import { useState, type FormEvent } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
+import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../hooks/useAuthStore';
 
 export const LoginPage = () => {
+
+    const navigate = useNavigate();
+
     const {
         status,
         errorMessage,
@@ -22,235 +26,124 @@ export const LoginPage = () => {
         await startLogin(email, password);
     };
 
-
-
-
-
-
     return (
-        <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4 lg:p-8">
+        <main className="min-h-screen bg-[#edf5f4] flex items-center justify-center p-4 sm:p-8">
 
-            <section className="  w-full max-w-6xl min-h-[750px] bg-white rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] ;">
+            <section className="w-full max-w-6xl min-h-[760px] bg-white grid grid-cols-1 md:grid-cols-2 shadow-2xl shadow-slate-900/10 overflow-hidden">
 
-                {/* PANEL IZQUIERDO: IDENTIDAD CORPORATIVA */}
-                <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-100 via-blue-50 to-slate-200 p-12">
+                {/* PANEL IZQUIERDO: LOGIN */}
 
-                    {/* Elementos decorativos */}
-                    <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full border-[40px] border-white/40" />
+                <section className="flex flex-col px-7 py-8 sm:px-12 lg:px-14">
 
-                    <div className="absolute bottom-24 -left-24 w-80 h-80 rounded-full bg-blue-300/20 blur-3xl" />
+                    {/* Navegación superior */}
 
-                    {/* Logo */}
-                    <div className="relative z-10 flex items-center gap-3">
-                        {/* <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-800 flex items-center justify-center shadow-lg shadow-blue-500/30">
-                            <span className="text-white text-2xl font-bold">A</span>
-                        </div> */}
-        
-                        <span className="text-xl font-bold text-slate-900 tracking-tight">
-                            PortaFolio
-                        </span>
-                    </div>
+                    
 
-                    {/* Contenido principal */}
-                    <div className="relative z-10 space-y-8">
-
-                        {/* <div>
-                            <span className="inline-block w-14 h-1 rounded-full bg-blue-600 mb-8" />
-
-                            <h2 className="text-5xl font-bold text-slate-900 leading-tight tracking-tight">
-                                Bienvenido
-                                <br />
-                                de nuevo
-                            </h2>
-
-                            <p className="mt-5 text-lg text-slate-600 max-w-sm leading-relaxed">
-                                Inicia sesión en tu cuenta y continúa construyendo
-                                grandes ideas.
-                            </p>
-                        </div> */}
-
-                        {/* Elemento visual decorativo */}
-                        {/* <div className="relative h-44 flex items-center justify-center">
-
-                            <div className="absolute w-44 h-44 bg-blue-400/20 rounded-full blur-2xl" />
-
-                            <div className="relative w-36 h-36 rounded-3xl bg-gradient-to-br from-blue-500 to-blue-900 shadow-2xl shadow-blue-900/30 rotate-[-8deg] flex items-center justify-center">
-
-                                <span className="text-7xl text-white font-bold">
-                                    A
-                                </span>
-
-                            </div>
-
-                            <div className="absolute top-0 right-12 w-12 h-12 bg-white/80 rounded-xl shadow-lg rotate-12" />
-
-                            <div className="absolute bottom-2 left-16 w-8 h-8 bg-blue-400/50 rounded-lg rotate-12" />
-
-                        </div> */}
-
-                    </div>
-
-                    {/* Beneficios inferiores */}
-                    {/* <div className="relative z-10 grid grid-cols-3 gap-4 border-t border-blue-900/10 pt-8">
-
-                        <div>
-                            <p className="text-sm font-semibold text-slate-800">
-                                Seguro
-                            </p>
-                            <p className="text-xs text-slate-500 mt-1">
-                                y confiable
-                            </p>
-                        </div>
-
-                        <div>
-                            <p className="text-sm font-semibold text-slate-800">
-                                Acceso rápido
-                            </p>
-                            <p className="text-xs text-slate-500 mt-1">
-                                y sencillo
-                            </p>
-                        </div>
-
-                        <div>
-                            <p className="text-sm font-semibold text-slate-800">
-                                Disponible
-                            </p>
-                            <p className="text-xs text-slate-500 mt-1">
-                                cuando quieras
-                            </p>
-                        </div>
-
-                    </div> */}
-
-                </aside>
-
-                {/* PANEL DERECHO: FORMULARIO */}
-                <section className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-16 xl:px-20">
-
-                    <div className="w-full max-w-md mx-auto">
-
-                        {/* Logo para dispositivos móviles */}
-                        
-                        {/* <div className="lg:hidden flex justify-center mb-10">
-                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 flex items-center justify-center shadow-lg shadow-blue-500/30">
-                                <span className="text-white text-3xl font-bold">
-                                    A
-                                </span>
-                            </div>
-                        </div> */}
+                    <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
 
                         {/* Encabezado */}
-                        <header className="mb-10">
 
-                            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                                Bienvenido de nuevo
+                        <header className="mb-7">
+
+                            <h1 className="text-2xl font-bold text-slate-900">
+                                Login
                             </h1>
-
-                            <p className="mt-3 text-slate-500 text-base">
-                                Inicia sesión en tu cuenta
+                            
+                            <p className="mt-2 text-sm text-slate-500 leading-relaxed">
+                                Welcome! this login page is only for admin user, is your are not one. please
+                                go back and see all the projects and perfil info
                             </p>
 
+                            <nav className="flex items-center justify-between mb-10">
+                        <button
+                            type="button"
+                            onClick={() => navigate(-1)}
+                            className="text-slate-700 hover:text-[#399ca4] transition-colors text-2xl"
+                            aria-label="Volver"
+                        >
+                            ←
+                        </button>
+                    </nav>
                         </header>
 
                         {/* Formulario */}
-                        <form onSubmit={handleSubmit} className="space-y-6">
+
+                        <form onSubmit={handleSubmit} className="space-y-4">
 
                             {/* Email */}
-                            <div className="space-y-2">
 
-                                <label
-                                    htmlFor="email"
-                                    className="block text-sm font-semibold text-slate-700"
-                                >
-                                    Correo electrónico
-                                </label>
+                            <div>
 
                                 <input
                                     id="email"
                                     type="email"
-                                    placeholder="nombre@ejemplo.com"
+                                    placeholder="Type your email"
                                     autoComplete="username"
                                     required
                                     value={email}
                                     onChange={(event) => setEmail(event.target.value)}
                                     disabled={isLoading}
-                                    className="w-full h-13 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50"
+                                    className="w-full h-12 px-4 bg-[#f0f0f0] border border-transparent text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:bg-white focus:border-[#419da5] transition-all disabled:opacity-50"
                                 />
 
                             </div>
 
-                            {/* Contraseña */}
-                            <div className="space-y-2">
+                            {/* Password */}
 
-                                <label
-                                    htmlFor="password"
-                                    className="block text-sm font-semibold text-slate-700"
-                                >
-                                    Contraseña
-                                </label>
+                            <div>
 
                                 <input
                                     id="password"
                                     type="password"
-                                    placeholder="Ingresa tu contraseña"
+                                    placeholder="Type your password"
                                     autoComplete="current-password"
                                     required
                                     value={password}
                                     onChange={(event) => setPassword(event.target.value)}
                                     disabled={isLoading}
-                                    className="w-full h-13 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 outline-none transition-all duration-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:opacity-50"
+                                    className="w-full h-12 px-4 bg-[#f0f0f0] border border-transparent text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:bg-white focus:border-[#419da5] transition-all disabled:opacity-50"
                                 />
 
                             </div>
 
-                            {/* Recuperar contraseña */}
-                            {/* <div className="flex justify-end">
-
-                                <a
-                                    href="#"
-                                    className="text-sm font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                                >
-                                    ¿Olvidaste tu contraseña?
-                                </a>
-
-                            </div> */}
-
                             {/* Errores */}
+
                             {errorMessage && (
                                 <p
                                     role="alert"
-                                    className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl p-3"
+                                    className="text-sm text-red-600 bg-red-50 border border-red-100 p-3"
                                 >
                                     {errorMessage}
                                 </p>
                             )}
 
-                            {/* Botón principal */}
+                            {/* Botón Login */}
+
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full h-13 rounded-xl bg-gradient-to-r from-blue-800 to-blue-600 text-white font-semibold shadow-lg shadow-blue-700/20 hover:from-blue-900 hover:to-blue-700 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="w-full h-12 mt-4 rounded-full bg-gradient-to-r from-[#419da5] to-[#368d97] text-white text-sm font-semibold shadow-md shadow-[#419da5]/20 hover:brightness-95 hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
                             >
-                                {isLoading ? 'Iniciando...' : 'Iniciar sesión'}
+                                {isLoading ? 'Iniciando sesión...' : 'Login Now'}
                             </button>
 
                         </form>
 
                         {/* Separador */}
-                        <div className="flex items-center gap-4 my-8">
 
-                            <div className="flex-1 h-px bg-slate-200" />
-
-                            <span className="text-sm text-slate-400 whitespace-nowrap">
-                                O continúa con
-                            </span>
+                        <div className="flex items-center gap-4 my-7">
 
                             <div className="flex-1 h-px bg-slate-200" />
 
                         </div>
 
                         {/* Google Login */}
-                        <div className="w-full flex justify-center">
+
+                        <div className="flex flex-col items-center gap-4">
+
+                            <p className="text-sm text-slate-600">
+                                You can also login with:
+                            </p>
 
                             <GoogleLogin
                                 onSuccess={async (credentialResponse) => {
@@ -269,36 +162,58 @@ export const LoginPage = () => {
                                 shape="rectangular"
                                 text="continue_with"
                                 size="large"
-                                width="350"
+                                width="300"
                             />
 
                         </div>
 
-                        {/* Registro */}
-                        {/* <p className="mt-10 text-center text-sm text-slate-500">
-
-                            ¿No tienes una cuenta?
-
-                            {' '}
-
-                            <a
-                                href="#"
-                                className="font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                            >
-                                Regístrate
-                            </a>
-
-                        </p> */}
-
                     </div>
-                    
-
                     {/* Footer */}
-                    <footer className="mt-12 text-center text-xs text-slate-400">
-                        © {new Date().getFullYear()} AppName. Todos los derechos reservados.
+                    <footer className="mt-8 text-center text-xs text-slate-400">
+                        © {new Date().getFullYear()} Portafolio Victor Hernandez.Todos los derechos reservados.
                     </footer>
 
                 </section>
+
+                {/* PANEL DERECHO: IMAGEN */}
+
+                <aside
+                    className="relative min-h-[280px] md:min-h-full bg-cover bg-center flex items-end overflow-hidden"
+                    style={{
+                        backgroundImage: "url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85')"
+                    }}
+                >
+
+                    {/* Oscurecimiento de imagen */}
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+
+                    {/* Contenido */}
+
+                    <div className="relative z-10 px-8 py-10 sm:px-12 sm:py-14 text-white">
+
+                        <div className="flex items-start gap-4">
+
+                            <span className="w-10 h-px bg-white mt-3 shrink-0" />
+
+                            <div>
+
+                                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+                                    Start your journey now
+                                </h2>
+
+                                <p className="mt-3 text-sm text-white/90 leading-relaxed max-w-sm">
+                                    Start create your amazing website with us!
+                                    Login into your account now and welcome.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </aside>
 
             </section>
 

@@ -9,6 +9,8 @@ import { AdminProjectsPage } from '../pages/AdminProjectsPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProjectDetailPage } from '../pages/ProjectDetailPage';
+import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
+
 
 
 
@@ -21,9 +23,15 @@ export const AppRouter = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    
+
+
     if (status === 'checking') {
-        return <p>Cargando sesión...</p>;
+        return <AuthLoadingScreen type="auth" />;
     }
+
+
+
     return (
         <Routes>
             <Route

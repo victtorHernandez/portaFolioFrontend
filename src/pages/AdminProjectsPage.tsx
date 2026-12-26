@@ -5,16 +5,18 @@ import {
     type ChangeEvent,
     type FormEvent,
 } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
 
 import { portfolioApi } from '../api/portfolioApi';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
 import type { Project, ProjectResponse, ProjectsResponse } from '../types';
 
 export const AdminProjectsPage = () => {
     const { startLogout } = useAuthStore();
+    const navigate = useNavigate();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const [projects, setProjects] = useState<Project[]>([]);
@@ -32,6 +34,11 @@ export const AdminProjectsPage = () => {
     const [published, setPublished] = useState(true);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+    const handleLogout = () => {
+        navigate('/', { replace: true });
+        startLogout();
+    };
     const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
     const [deleting, setDeleting] = useState(false);
 
@@ -214,7 +221,7 @@ export const AdminProjectsPage = () => {
                 <div className="topbar__actions">
                     <Link to="/admin" className="btn-secondary">Perfil</Link>
                     <Link to="/" className="btn-secondary">Ver sitio</Link>
-                    <button type="button" className="btn-secondary" onClick={startLogout}>
+                    <button type="button" className="btn-secondary" onClick={handleLogout}>
                         Cerrar sesión
                     </button>
                 </div>
@@ -365,7 +372,7 @@ export const AdminProjectsPage = () => {
             <section style={{ marginTop: '2.5rem' }}>
                 <h2>Proyectos ({projects.length})</h2>
                 {loading ? (
-                    <p>Cargando proyectos...</p>
+                    <AuthLoadingScreen type="projects" />
                 ) : (
                     <div className="projects-grid">
                         {projects.map((project) => (

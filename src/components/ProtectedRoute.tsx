@@ -1,16 +1,17 @@
-// este componente protege /admin : si status no es 
-// authenticated, te redirige a /login
 
-import {Navigate, Outlet} from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 
-import {useAuthStore } from '../hooks/useAuthStore';
+import { useAuthStore } from '../hooks/useAuthStore';
+import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
 
-export const ProtectedRoute = () =>{
-    const {status} = useAuthStore();
+export const ProtectedRoute = () => {
+    const { status } = useAuthStore();
 
-    if(status === 'checking'){
-        return <p>Cargando sesion...</p>;
+    if (status === 'checking') {
+        return <AuthLoadingScreen type="auth" />;
     }
-    return status === 'authenticated' ? <Outlet/> : <Navigate to="/login" replace />;
 
-}
+    return status === 'authenticated'
+        ? <Outlet />
+        : <Navigate to="/login" replace />;
+};

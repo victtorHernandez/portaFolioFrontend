@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { portfolioApi } from '../api/portfolioApi';
+import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
 import type { Project, ProjectResponse } from '../types';
 
 export const ProjectDetailPage = () => {
@@ -28,11 +29,7 @@ export const ProjectDetailPage = () => {
   }, [slug]);
 
   if (loading) {
-    return (
-      <main className="container">
-        <p>Cargando proyecto...</p>
-      </main>
-    );
+    return <AuthLoadingScreen type="project" />;
   }
 
   if (error || !project) {
