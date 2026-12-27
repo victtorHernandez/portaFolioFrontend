@@ -9,7 +9,7 @@ export const useTheme = () => {
             return saved;
         }
 
-        return 'dark';
+        return 'light';
     });
 
     useEffect(() => {

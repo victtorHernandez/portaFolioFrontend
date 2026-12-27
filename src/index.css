@@ -33,13 +33,15 @@
   border-radius: 18px;
 }
 
+
 .hero__avatar {
-  width: 138px;
-  height: 138px;
+  width: 200px;
+  height: 200px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.629);
 }
+
 
 .hero__grid {
   position: relative;
@@ -65,21 +67,25 @@
 .hero__tech-card {
   margin: 0.25rem;
   padding: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--hero-card-border);
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.68);
+  background: var(--hero-card-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
-  color: #f8fafc;
+  box-shadow: 0 18px 45px var(--hero-card-shadow);
+  color: var(--hero-card-text);
 }
+
+
 
 [data-theme='light'] .hero__profile-card,
 [data-theme='light'] .hero__tech-card {
-  border-color: rgba(15, 23, 42, 0.12);
-  background: rgba(255, 255, 255, 0.72);
-  color: #0f172a;
-}hero__profile-card
+  border-color: var(--hero-card-border);
+  background: var(--hero-card-bg);
+  color: var(--hero-card-text);
+}
+
+
 
 .hero__profile-card {
   display: flex;
@@ -96,16 +102,20 @@
   font-size: clamp(1.05rem, 1.5vw, 1.25rem);
 }
 
+[data-theme='light'] .hero__profile-name {
+  color: #ffffff;
+}
+
 .hero__profile-role {
   min-height: 2.5rem;
   margin: 0;
-  color: rgba(248, 250, 252, 0.72);
+  color: var(--hero-muted-text);
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
 [data-theme='light'] .hero__profile-role {
-  color: #475569;
+  color: var(--hero-muted-text);
 }
 
 .hero__links {
@@ -122,10 +132,10 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.55rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--hero-link-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: inherit;
+  background: var(--hero-link-bg);
+  color: var(--hero-card-text);
   text-decoration: none;
   font-size: 0.82rem;
   font-weight: 700;
@@ -133,8 +143,8 @@
 }
 
 [data-theme='light'] .hero__social-link {
-  border-color: rgba(15, 23, 42, 0.12);
-  background: rgba(255, 255, 255, 0.58);
+  border-color: var(--hero-link-border);
+  background: var(--hero-link-bg);
 }
 
 .hero__social-link svg {
@@ -155,8 +165,8 @@
   flex-direction: column;
   justify-content: center;
   padding: 1.5rem clamp(1.25rem, 3vw, 3rem);
-  color: #f8fafc;
-  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.42);
+  color: var(--hero-presentation-text);
+  text-shadow: var(--hero-presentation-shadow);
 }
 
 .hero__eyebrow {
@@ -178,7 +188,7 @@
 
 .hero__presentation h2 {
   margin: 0.8rem 0 0;
-  color: #ddd6fe;
+  color: var(--hero-accent-text);
   font-size: clamp(1rem, 1.6vw, 1.35rem);
   line-height: 1.35;
 }
@@ -186,7 +196,7 @@
 .hero__bio {
   max-width: 620px;
   margin: 1.15rem 0 0;
-  color: rgba(248, 250, 252, 0.82);
+  color: var(--hero-bio-text);
   font-size: clamp(0.9rem, 1.15vw, 1.02rem);
   line-height: 1.75;
   white-space: normal;
@@ -244,27 +254,27 @@
 
 .hero__tech-category h3 {
   margin: 0.25rem 0 0.45rem;
-  color: rgba(248, 250, 252, 0.66);
+  color: var(--hero-muted-text);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 [data-theme='light'] .hero__tech-category h3 {
-  color: #64748b;
+  color: var(--hero-muted-text);
 }
 
 [data-theme='light'] .hero__presentation {
-  color: #0f172a;
-  text-shadow: none;
+  color: var(--hero-presentation-text);
+  text-shadow: var(--hero-presentation-shadow);
 }
 
 [data-theme='light'] .hero__presentation h2 {
-  color: #475569;
+  color: var(--hero-accent-text);
 }
 
 [data-theme='light'] .hero__bio {
-  color: #334155;
+  color: var(--hero-bio-text);
 }
 
 .hero__tech-grid {
@@ -660,7 +670,20 @@
   --badge-bg: #f1f5f9;
   --primary: #0f172a;
   --primary-text: #ffffff;
+  --hero-card-bg: rgba(255, 255, 255, 0.72);
+  --hero-card-text: #0f172a;
+  --hero-card-border: rgba(15, 23, 42, 0.12);
+  --hero-card-shadow: rgba(15, 23, 42, 0.12);
+  --hero-muted-text: #475569;
+  --hero-link-bg: rgba(255, 255, 255, 0.58);
+  --hero-link-border: rgba(15, 23, 42, 0.12);
+  --hero-presentation-text: #0f172a;
+  --hero-presentation-shadow: none;
+  --hero-accent-text: #5b21b6;
+  --hero-bio-text: #334155;
 }
+
+
 
 [data-theme='dark'] {
   --bg: #0f172a;
@@ -670,8 +693,22 @@
   --border: #334155;
   --badge-bg: #334155;
   --primary: #f8fafc;
-  --primary-text: #0f172a;
+  --primary-text: #ffffff;
+  --hero-card-bg: rgba(0, 0, 0, 0);
+  --hero-card-text: #f8fafc6a;
+  --hero-card-border: rgba(255, 255, 255, 0.027);
+  --hero-card-shadow: rgba(0, 0, 0, 0.28);
+  --hero-muted-text: rgba(248, 250, 252, 0.72);
+  --hero-link-bg: rgba(255, 255, 255, 0.06);
+  --hero-link-border: rgba(255, 255, 255, 0.12);
+  --hero-presentation-text: #ffffff;
+  --hero-presentation-shadow: 0 3px 18px rgba(0, 0, 0, 0.42);
+  --hero-accent-text: #ddd6fe;
+  --hero-bio-text: rgba(248, 250, 252, 0.82);
 }
+
+
+
 
 body {
   margin: 0;
