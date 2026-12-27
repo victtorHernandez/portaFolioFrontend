@@ -35,6 +35,7 @@ export interface Profile{
     githubUrl: string | null;
     linkedinUrl: string | null;
     updateAt?: string;
+    resumeUrl: string | null;
 }
 
 

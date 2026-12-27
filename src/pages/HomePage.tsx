@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {portfolioApi} from '../api/portfolioApi';
 import { CustomDropdown } from '../components/CustomDropdown';
@@ -9,11 +9,18 @@ import {ContactForm} from '../components/ContactForm';
 import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
 import { VideoBackground } from '../components/VideoBackground';
 import {ThemeToggle} from '../components/ThemeToggle';
-import { techStack } from '../config/techStack';
+import { buildProjectTechStack } from '../config/techStack';
 
 const HERO_VIDEO_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/v1798323558/5791547-hd_1920_1080_24fps.mp4'
 // Agrega aquí el enlace del segundo video para el modo oscuro.
 const HERO_DARK_VIDEO_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/v1798323567/157540-815078265.mp4';
+
+const normalizeSkill = (skill: string) =>
+    skill
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
 
 export const HomePage = () =>{
     const [profile, setProfile] = useState<Profile | null>(null);
@@ -23,6 +30,7 @@ export const HomePage = () =>{
     const [selectedSkill, setSelectedSkill] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const galleryRef = useRef<HTMLElement | null>(null);
 
     useEffect(() =>{
         const fetchPublicData = async () =>{
@@ -53,12 +61,24 @@ export const HomePage = () =>{
 
 
     const skillsOptions = useMemo(() =>{
-        const uniqueSkills = Array.from(
-            new Set(projects.flatMap((project) => project.skills ?? []))
-        ).sort();
+        const uniqueSkills = new Map<string, string>();
+
+        projects.flatMap((project) => project.skills ?? []).forEach((skill) => {
+            const trimmed = skill.trim();
+            if (!trimmed) return;
+            const normalized = normalizeSkill(trimmed);
+            if (!uniqueSkills.has(normalized)) {
+                uniqueSkills.set(normalized, trimmed);
+            }
+        });
+
+        const sortedSkills = Array.from(uniqueSkills.values()).sort((a, b) =>
+            a.localeCompare(b),
+        );
+
         return [
             {value: '', label: lang === 'en' ? 'All skills' : 'Todas las skills'},
-            ...uniqueSkills.map((skill) => ({value: skill, label: skill})),
+            ...sortedSkills.map((skill) => ({value: skill, label: skill})),
         ];
     }, [projects, lang]);
 
@@ -73,15 +93,41 @@ export const HomePage = () =>{
 
     const filteredProjects = useMemo(() =>{
         const q = search.trim().toLowerCase();
+        const normalizedSelectedSkill = normalizeSkill(selectedSkill);
         return projects.filter((project) =>{
             const matchesSkills =
-                !selectedSkill || project.skills.includes(selectedSkill);
+                !normalizedSelectedSkill ||
+                (project.skills ?? []).some(
+                    (skill) => normalizeSkill(skill) === normalizedSelectedSkill,
+                );
             const title = (project.title?.[lang] || project.title?.es || '').toLowerCase();
             const desc = (project.description?.[lang] || project.description?.es || '').toLowerCase();
             const matchesSearch = !q || title.includes(q) || desc.includes(q);
             return matchesSkills && matchesSearch;
         });
     }, [projects, selectedSkill, search, lang]);
+
+    const projectTechStack = useMemo(
+        () => buildProjectTechStack(projects.map((project) => project.skills ?? [])),
+        [projects],
+    );
+
+    const handleTechnologyClick = (technologyName: string) => {
+        const nextSkill =
+            normalizeSkill(selectedSkill) === normalizeSkill(technologyName)
+                ? ''
+                : technologyName;
+
+        setSelectedSkill(nextSkill);
+        setSearch('');
+
+        window.requestAnimationFrame(() => {
+            galleryRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+            });
+        });
+    };
 
     if(loading) return <AuthLoadingScreen type="portfolio" />
 
@@ -176,6 +222,19 @@ export const HomePage = () =>{
                                     <span>Email</span>
                                 </a>
                             )}
+                            {profile.resumeUrl && (
+                                <a
+                                    className="hero__social-link hero__resume-link"
+                                    href={profile.resumeUrl}
+                                    download={`CV-${profile.fullName.trim().replace(/\s+/g, '-') || 'perfil'}.pdf`}
+                                    rel="noopener noreferrer"
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3Zm-6 16h14v2H5v-2Z" />
+                                    </svg>
+                                    {lang === 'en' ? 'Download CV (PDF)' : 'Descargar CV (PDF)'}
+                                </a>
+                            )}
                         </div>
                     </aside>
 
@@ -195,19 +254,29 @@ export const HomePage = () =>{
                     </div>
 
                     <aside className="hero__tech-card" aria-label="Tech Stack">
+                        {/* //Barra de scrooll */}
                         <div className="hero__tech-heading">
                             <span>Tech Stack</span>
                             <span className="hero__tech-line" aria-hidden="true" />
                         </div>
-                        {techStack.map((category) => (
+                        {projectTechStack.map((category) => (
                             <section className="hero__tech-category" key={category.name}>
                                 <h3>{category.name}</h3>
                                 <div className="hero__tech-grid">
                                     {category.items.map((technology) => (
-                                        <div
-                                            className="hero__tech-item"
+                                        <button
+                                            type="button"
+                                            className={`hero__tech-item ${
+                                                normalizeSkill(selectedSkill) === normalizeSkill(technology.name)
+                                                    ? 'active'
+                                                    : ''
+                                            }`}
                                             key={technology.name}
                                             title={technology.name}
+                                            aria-pressed={
+                                                normalizeSkill(selectedSkill) === normalizeSkill(technology.name)
+                                            }
+                                            onClick={() => handleTechnologyClick(technology.name)}
                                         >
                                             <img
                                                 src={`https://cdn.simpleicons.org/${technology.logo}`}
@@ -215,16 +284,19 @@ export const HomePage = () =>{
                                                 loading="lazy"
                                             />
                                             <span>{technology.name}</span>
-                                        </div>
+                                        </button>
                                     ))}
                                 </div>
                             </section>
                         ))}
                     </aside>
+
+
+                    
                 </div>
             </section>
             {/* Galeria de proyectos*/}
-            <section className="gallery">
+            <section className="gallery" ref={galleryRef}>
               <div className="gallery__header">
                 <h2>{lang=== 'en' ? 'Projects' : 'Proyectos'}</h2>
                 <div className="gallery__filters">
@@ -244,7 +316,10 @@ export const HomePage = () =>{
               {filteredProjects.length === 0? (
                 <p>{lang === 'en' ? 'No projects found.' : 'No se encontraron proyectos.'}</p>
               ) : (
-                <div className="projects-grid">
+                <div
+                    className="projects-grid projects-grid--animate"
+                    key={normalizeSkill(selectedSkill) || 'all-projects'}
+                >
                         {filteredProjects.map((project, index)=>(
                             <ProjectCard
                             key={project.id}

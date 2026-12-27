@@ -21,6 +21,7 @@ export const AdminProfilePage = () => {
     const { user, startLogout } = useAuthStore();
     const navigate = useNavigate();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const resumeInputRef = useRef<HTMLInputElement | null>(null);
     const [isMobile, setIsMobile] = useState(window.matchMedia('(max-width: 767px)').matches);
     const [isTablet, setIsTablet] = useState(
         window.matchMedia('(min-width: 768px) and (max-width: 1100px)').matches,
@@ -39,6 +40,8 @@ export const AdminProfilePage = () => {
     const [saving, setSaving] = useState(false);
     const [feedback, setFeedback] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [resumeFile, setResumeFile] = useState<File | null>(null);
+    const [uploadingPdf, setUploadingPdf] = useState(false);
 
     useEffect(() => {
         let isActive = true;
@@ -177,7 +180,9 @@ export const AdminProfilePage = () => {
         return <AuthLoadingScreen type="profile" />;
     }
 
-    const displayedAvatar = previewUrl || profile?.avatarUrl;
+    const displayedAvatar = previewUrl || (
+        profile?.avatarUrl?.trim() ? profile.avatarUrl : null
+    );
     const initials = (fullName || user?.email || 'Usuario')
         .split(/\s+/)
         .slice(0, 2)
@@ -231,6 +236,53 @@ export const AdminProfilePage = () => {
         fontWeight: 700,
     };
 
+    const handleResumeFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        if (file.type !== 'application/pdf') {
+            setError('Elige un archivo PDF.');
+            event.target.value = '';
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError('El PDF debe pesar máximo 5 MB.');
+            event.target.value = '';
+            return;
+        }
+
+        setError(null);
+        setResumeFile(file);
+    };
+
+    const handleUploadResume = async () => {
+        if (!resumeFile) return;
+        setUploadingPdf(true);
+        setError(null);
+        setFeedback(null);
+        try {
+            const formData = new FormData();
+            formData.append('resume', resumeFile);
+            const { data } = await portfolioApi.put<ProfileResponse>('/profile/resume', formData);
+            if (!data.profile) {
+                throw new Error('El servidor no devolvió el perfil actualizado.');
+            }
+            setProfile(data.profile);
+            setResumeFile(null);
+            if (resumeInputRef.current) {
+                resumeInputRef.current.value = '';
+            }
+            setFeedback('CV (PDF) actualizado correctamente.');
+        } catch {
+            setError('No se pudo subir el PDF. Verifica que sea válido y pese máximo 5 MB.');
+        } finally {
+            setUploadingPdf(false);
+        }
+    };
+
+
+    
     return (
         <main style={pageStyle}>
             <div style={shellStyle}>
@@ -610,12 +662,141 @@ export const AdminProfilePage = () => {
                                 </ActionButton>
                             </div>
                         </section>
+
+                        <section
+                            aria-labelledby="resume-title"
+                            style={{
+                                ...cardStyle,
+                                marginTop: '2rem',
+                                padding: isMobile ? '1.25rem' : '1.5rem',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: isMobile ? 'stretch' : 'center',
+                                    justifyContent: 'space-between',
+                                    flexDirection: isMobile ? 'column' : 'row',
+                                    gap: '1rem',
+                                }}
+                            >
+                                <div>
+                                    <h2 id="resume-title" style={{ margin: 0, fontSize: '1.125rem' }}>
+                                        Currículum / PDF
+                                    </h2>
+                                    <p
+                                        style={{
+                                            margin: '0.35rem 0 0',
+                                            color: '#94A3B8',
+                                            fontSize: '0.8125rem',
+                                        }}
+                                    >
+                                        Sube la versión actual de tu currículum. Solo PDF, máximo 5 MB.
+                                    </p>
+                                </div>
+
+                                {profile?.resumeUrl && (
+                                    <a
+                                        href={profile.resumeUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            minHeight: 44,
+                                            padding: '0.72rem 1.1rem',
+                                            border: '1px solid #DDE1EA',
+                                            borderRadius: 10,
+                                            background: '#FFFFFF',
+                                            color: '#475569',
+                                            fontSize: '0.875rem',
+                                            fontWeight: 800,
+                                            textDecoration: 'none',
+                                            whiteSpace: 'nowrap',
+                                        }}
+                                    >
+                                        Ver PDF actual
+                                    </a>
+                                )}
+                            </div>
+
+                            <div
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1fr) auto',
+                                    alignItems: 'center',
+                                    gap: '0.75rem',
+                                    marginTop: '1.25rem',
+                                    padding: '1rem',
+                                    border: '1px dashed #CDD3DF',
+                                    borderRadius: 12,
+                                    background: '#FAFBFD',
+                                }}
+                            >
+                                <div style={{ minWidth: 0 }}>
+                                    <strong
+                                        style={{
+                                            display: 'block',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            color: '#334155',
+                                            fontSize: '0.875rem',
+                                        }}
+                                    >
+                                        {resumeFile?.name ?? 'Ningún archivo seleccionado'}
+                                    </strong>
+                                    <span style={{ color: '#94A3B8', fontSize: '0.75rem' }}>
+                                        Formato PDF
+                                    </span>
+                                </div>
+
+                                <div
+                                    style={{
+                                        display: 'flex',
+                                        justifyContent: isMobile ? 'stretch' : 'flex-end',
+                                        flexDirection: isMobile ? 'column' : 'row',
+                                        gap: '0.75rem',
+                                    }}
+                                >
+                                    <input
+                                        ref={resumeInputRef}
+                                        type="file"
+                                        accept="application/pdf"
+                                        onChange={handleResumeFileChange}
+                                        disabled={uploadingPdf}
+                                        hidden
+                                    />
+                                    <ActionButton
+                                        type="button"
+                                        onClick={() => resumeInputRef.current?.click()}
+                                        variant="secondary"
+                                        disabled={uploadingPdf}
+                                        fullWidth={isMobile}
+                                    >
+                                        Seleccionar PDF
+                                    </ActionButton>
+                                    <ActionButton
+                                        type="button"
+                                        onClick={handleUploadResume}
+                                        disabled={!resumeFile || uploadingPdf}
+                                        fullWidth={isMobile}
+                                    >
+                                        {uploadingPdf ? 'Subiendo PDF...' : 'Subir / Actualizar PDF'}
+                                    </ActionButton>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </form>
             </div>
         </main>
     );
 };
+
+
+
 
 interface ActionButtonProps {
     children: ReactNode;
