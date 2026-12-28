@@ -51,7 +51,10 @@ export interface Project {
     slug: string;
     title: MultiLangText;
     description: MultiLangText;
+    shortDescription?: MultiLangText | null;
     coverImageUrl: string;
+    demoVideoUrl?: string | null;
+    demoVideoId?: string | null;
     skills: string[];
     demoUrl: string | null;
     repoUrl: string | null;

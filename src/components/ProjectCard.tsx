@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useRef, useState } from 'react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import type { Project } from '../types';
 import { TechSkillBadge } from './TechSkillBadge';
@@ -11,9 +12,37 @@ interface ProjectCardProps {
 
 export const ProjectCard = ({ project, lang, index }: ProjectCardProps) => {
     const { ref, isVisible } = useScrollReveal<HTMLElement>();
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const [isHoveringVideo, setIsHoveringVideo] = useState(false);
 
     const title = project.title?.[lang] || project.title?.es || project.slug;
-    const description = project.description?.[lang] || project.description?.es || '';
+    const shortDescription =
+        project.shortDescription?.[lang] ||
+        project.shortDescription?.es ||
+        project.description?.[lang] ||
+        project.description?.es ||
+        '';
+    const description = shortDescription.length > 160
+        ? `${shortDescription.slice(0, 157).trim()}...`
+        : shortDescription;
+    const previewUrl = project.demoVideoUrl?.replace(
+        '/upload/',
+        '/upload/f_auto,q_auto,vc_auto,so_0,du_6/'
+    );
+
+    const handleMouseEnter = () => {
+        if (!previewUrl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        setIsHoveringVideo(true);
+        void videoRef.current?.play();
+    };
+
+    const handleMouseLeave = () => {
+        setIsHoveringVideo(false);
+        if (videoRef.current) {
+            videoRef.current.pause();
+            videoRef.current.currentTime = 0;
+        }
+    };
     const isInDevelopment = project.status === 'IN_DEVELOPMENT';
     const statusLabel = isInDevelopment
         ? lang === 'en'
@@ -28,14 +57,36 @@ export const ProjectCard = ({ project, lang, index }: ProjectCardProps) => {
             ref={ref}
             className={`project-card reveal ${isVisible ? 'reveal--visible' : ''}`}
             style={{ transitionDelay: isVisible ? `${Math.min(index * 80, 320)}ms` : '0ms' }}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
         >
             <Link to={`/project/${project.slug}`} className="project-card__link">
-                <img
-                    src={project.coverImageUrl}
-                    alt={title}
-                    className="project-card__image"
-                    loading="lazy"
-                />
+                <div className="project-card__media">
+                    <img
+                        src={project.coverImageUrl}
+                        alt={title}
+                        className="project-card__image"
+                        loading="lazy"
+                    />
+                    {previewUrl && (
+                        <video
+                            ref={videoRef}
+                            className={`project-card__video ${isHoveringVideo ? 'project-card__video--active' : ''}`}
+                            src={previewUrl}
+                            muted
+                            playsInline
+                            preload="none"
+                            aria-hidden="true"
+                        />
+                    )}
+                    {isHoveringVideo && (
+                        <span className="project-card__video-badge">
+                            {lang === 'en'
+                                ? 'Explore the project to see more details'
+                                : 'Explora el proyecto para ver más detalles'}
+                        </span>
+                    )}
+                </div>
                 <div className="project-card__body">
                     <h3>{title}</h3>
                     <p>{description}</p>

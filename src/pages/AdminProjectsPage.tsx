@@ -46,11 +46,16 @@ export const AdminProjectsPage = () => {
     const [titleEn, setTitleEn] = useState('');
     const [descEs, setDescEs] = useState('');
     const [descEn, setDescEn] = useState('');
+    const [shortDescEs, setShortDescEs] = useState('');
+    const [shortDescEn, setShortDescEn] = useState('');
     const [skillsInput, setSkillsInput] = useState('');
     const [demoUrl, setDemoUrl] = useState('');
     const [repoUrl, setRepoUrl] = useState('');
     const [published, setPublished] = useState(true);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [selectedVideo, setSelectedVideo] = useState<File | null>(null);
+    const [selectedVideoPreview, setSelectedVideoPreview] = useState<string | null>(null);
+    const [removeDemoVideo, setRemoveDemoVideo] = useState(false);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [status, setStatus] = useState<ProjectStatus>('DEPLOYED');
     const handleLogout = () => {
@@ -98,6 +103,14 @@ export const AdminProjectsPage = () => {
         };
     }, [previewUrl]);
 
+    useEffect(() => {
+        return () => {
+            if (selectedVideoPreview?.startsWith('blob:')) {
+                URL.revokeObjectURL(selectedVideoPreview);
+            }
+        };
+    }, [selectedVideoPreview]);
+
     const resetForm = () => {
         setEditingId(null);
         setSlug('');
@@ -105,11 +118,16 @@ export const AdminProjectsPage = () => {
         setTitleEn('');
         setDescEs('');
         setDescEn('');
+        setShortDescEs('');
+        setShortDescEn('');
         setSkillsInput('');
         setDemoUrl('');
         setRepoUrl('');
         setPublished(true);
         setSelectedFile(null);
+        setSelectedVideo(null);
+        setSelectedVideoPreview(null);
+        setRemoveDemoVideo(false);
         setPreviewUrl(null);
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
@@ -124,11 +142,16 @@ export const AdminProjectsPage = () => {
         setTitleEn(project.title?.en ?? '');
         setDescEs(project.description?.es ?? '');
         setDescEn(project.description?.en ?? '');
+        setShortDescEs(project.shortDescription?.es ?? '');
+        setShortDescEn(project.shortDescription?.en ?? '');
         setSkillsInput((project.skills ?? []).join(', '));
         setDemoUrl(project.demoUrl ?? '');
         setRepoUrl(project.repoUrl ?? '');
         setPublished(project.published);
         setSelectedFile(null);
+        setSelectedVideo(null);
+        setSelectedVideoPreview(null);
+        setRemoveDemoVideo(false);
         setPreviewUrl(project.coverImageUrl);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setStatus(project.status || 'DEPLOYED');
@@ -151,6 +174,26 @@ export const AdminProjectsPage = () => {
 
         setSelectedFile(file);
         setPreviewUrl(URL.createObjectURL(file));
+    };
+
+    const handleVideoChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
+            toast.error('Formato permitido: MP4, WebM o MOV.');
+            event.target.value = '';
+            return;
+        }
+        if (file.size > 50 * 1024 * 1024) {
+            toast.error('El video debe pesar máximo 50 MB.');
+            event.target.value = '';
+            return;
+        }
+
+        setSelectedVideo(file);
+        setSelectedVideoPreview(URL.createObjectURL(file));
+        setRemoveDemoVideo(false);
     };
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -176,6 +219,10 @@ export const AdminProjectsPage = () => {
             'description',
             JSON.stringify({ es: descEs.trim(), en: descEn.trim() })
         );
+        formData.append(
+            'shortDescription',
+            JSON.stringify({ es: shortDescEs.trim(), en: shortDescEn.trim() })
+        );
         formData.append('skills', JSON.stringify(skills));
         formData.append('demoUrl', demoUrl.trim());
         formData.append('repoUrl', repoUrl.trim());
@@ -183,6 +230,12 @@ export const AdminProjectsPage = () => {
         formData.append('status', status);
         if (selectedFile) {
             formData.append('coverImage', selectedFile);
+        }
+        if (selectedVideo) {
+            formData.append('demoVideo', selectedVideo);
+        }
+        if (removeDemoVideo) {
+            formData.append('removeDemoVideo', 'true');
         }
 
         setSaving(true);
@@ -344,21 +397,32 @@ export const AdminProjectsPage = () => {
                             titleEn={titleEn}
                             descEs={descEs}
                             descEn={descEn}
+                            shortDescEs={shortDescEs}
+                            shortDescEn={shortDescEn}
                             skillsInput={skillsInput}
                             demoUrl={demoUrl}
                             repoUrl={repoUrl}
                             published={published}
                             status={status}
+                            selectedVideoName={selectedVideo?.name ?? null}
+                            selectedVideoPreview={selectedVideoPreview}
+                            removeDemoVideo={removeDemoVideo}
+                            hasExistingDemoVideo={Boolean(projects.find((project) => project.id === editingId)?.demoVideoUrl)}
+                            existingDemoVideoUrl={projects.find((project) => project.id === editingId)?.demoVideoUrl ?? null}
                             setSlug={setSlug}
                             setTitleEs={setTitleEs}
                             setTitleEn={setTitleEn}
                             setDescEs={setDescEs}
                             setDescEn={setDescEn}
+                            setShortDescEs={setShortDescEs}
+                            setShortDescEn={setShortDescEn}
                             setSkillsInput={setSkillsInput}
                             setDemoUrl={setDemoUrl}
                             setRepoUrl={setRepoUrl}
                             setPublished={setPublished}
                             setStatus={setStatus}
+                            onVideoChange={handleVideoChange}
+                            setRemoveDemoVideo={setRemoveDemoVideo}
                             resetForm={resetForm}
                         />
                     </div>

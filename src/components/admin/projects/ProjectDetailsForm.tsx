@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { ChangeEvent, CSSProperties } from 'react';
 import { CustomDropdown } from '../../CustomDropdown';
 import type { ProjectStatus } from '../../../types';
 import { ActionButton } from '../ActionButton';
@@ -16,21 +16,32 @@ interface Props {
     titleEn: string;
     descEs: string;
     descEn: string;
+    shortDescEs: string;
+    shortDescEn: string;
     skillsInput: string;
     demoUrl: string;
     repoUrl: string;
     published: boolean;
     status: ProjectStatus;
+    selectedVideoName: string | null;
+    selectedVideoPreview: string | null;
+    removeDemoVideo: boolean;
+    hasExistingDemoVideo: boolean;
+    existingDemoVideoUrl: string | null;
     setSlug: (value: string) => void;
     setTitleEs: (value: string) => void;
     setTitleEn: (value: string) => void;
     setDescEs: (value: string) => void;
     setDescEn: (value: string) => void;
+    setShortDescEs: (value: string) => void;
+    setShortDescEn: (value: string) => void;
     setSkillsInput: (value: string) => void;
     setDemoUrl: (value: string) => void;
     setRepoUrl: (value: string) => void;
     setPublished: (value: boolean) => void;
     setStatus: (value: ProjectStatus) => void;
+    onVideoChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    setRemoveDemoVideo: (value: boolean) => void;
     resetForm: () => void;
 }
 
@@ -59,13 +70,50 @@ export const ProjectDetailsForm = (props: Props) => (
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: props.isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
                 <div>
-                    <label htmlFor="proj-desc-es" style={props.labelStyle}><span>Descripción</span><LanguageBadge>ES</LanguageBadge></label>
+                    <label htmlFor="proj-short-desc-es" style={props.labelStyle}><span>Descripción corta</span><LanguageBadge>ES</LanguageBadge></label>
+                    <textarea id="proj-short-desc-es" rows={3} value={props.shortDescEs} onChange={(e) => props.setShortDescEs(e.target.value)} disabled={props.saving} style={{ ...props.fieldStyle, minHeight: 90, resize: 'vertical', lineHeight: 1.6 }} placeholder="Resumen para la tarjeta..." />
+                </div>
+                <div>
+                    <label htmlFor="proj-short-desc-en" style={props.labelStyle}><span>Short description</span><LanguageBadge>EN</LanguageBadge></label>
+                    <textarea id="proj-short-desc-en" rows={3} value={props.shortDescEn} onChange={(e) => props.setShortDescEn(e.target.value)} disabled={props.saving} style={{ ...props.fieldStyle, minHeight: 90, resize: 'vertical', lineHeight: 1.6 }} placeholder="Card summary..." />
+                </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: props.isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
+                <div>
+                    <label htmlFor="proj-desc-es" style={props.labelStyle}><span>Descripción larga</span><LanguageBadge>ES</LanguageBadge></label>
                     <textarea id="proj-desc-es" rows={5} required value={props.descEs} onChange={(e) => props.setDescEs(e.target.value)} disabled={props.saving} style={{ ...props.fieldStyle, minHeight: 130, resize: 'vertical', lineHeight: 1.6 }} placeholder="Describe el proyecto en español..." />
                 </div>
                 <div>
-                    <label htmlFor="proj-desc-en" style={props.labelStyle}><span>Description</span><LanguageBadge>EN</LanguageBadge></label>
+                    <label htmlFor="proj-desc-en" style={props.labelStyle}><span>Long description</span><LanguageBadge>EN</LanguageBadge></label>
                     <textarea id="proj-desc-en" rows={5} value={props.descEn} onChange={(e) => props.setDescEn(e.target.value)} disabled={props.saving} style={{ ...props.fieldStyle, minHeight: 130, resize: 'vertical', lineHeight: 1.6 }} placeholder="Describe the project in English..." />
                 </div>
+            </div>
+            <div>
+                <label htmlFor="proj-demo-video" style={props.labelStyle}>Video de demostración (opcional)</label>
+                <input
+                    id="proj-demo-video"
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    onChange={props.onVideoChange}
+                    disabled={props.saving}
+                    style={{ ...props.fieldStyle, padding: '0.55rem' }}
+                />
+                <p style={{ margin: '0.4rem 0 0', color: '#94A3B8', fontSize: '0.75rem' }}>
+                    MP4, WebM o MOV. Tamaño máximo: 50 MB.
+                    {props.selectedVideoName ? ` Archivo seleccionado: ${props.selectedVideoName}` : ''}
+                </p>
+                {(props.hasExistingDemoVideo || props.selectedVideoName) && (
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginTop: '0.65rem', color: '#334155', fontSize: '0.8125rem' }}>
+                        <input
+                            type="checkbox"
+                            checked={props.removeDemoVideo}
+                            onChange={(event) => props.setRemoveDemoVideo(event.target.checked)}
+                            disabled={props.saving || Boolean(props.selectedVideoName)}
+                            style={{ width: 16, height: 16 }}
+                        />
+                        Eliminar video actual
+                    </label>
+                )}
             </div>
             <div style={{ height: 1, background: '#EEF0F5', margin: '0.25rem 0' }} />
             <div>
@@ -82,6 +130,46 @@ export const ProjectDetailsForm = (props: Props) => (
                     <label htmlFor="proj-repo" style={props.labelStyle}>URL del repositorio</label>
                     <input id="proj-repo" type="url" placeholder="https://github.com/..." value={props.repoUrl} onChange={(e) => props.setRepoUrl(e.target.value)} disabled={props.saving} style={props.fieldStyle} />
                 </div>
+            </div>
+            <div>
+                <label htmlFor="proj-demo-video" style={props.labelStyle}>Video de demostración</label>
+                <input
+                    id="proj-demo-video"
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    onChange={props.onVideoChange}
+                    disabled={props.saving}
+                    style={props.fieldStyle}
+                />
+                {props.selectedVideoName ? (
+                    <p style={{ margin: '0.5rem 0 0', color: '#64748B', fontSize: '0.75rem' }}>
+                        Seleccionado: {props.selectedVideoName}
+                    </p>
+                ) : props.hasExistingDemoVideo && !props.removeDemoVideo ? (
+                    <p style={{ margin: '0.5rem 0 0', color: '#64748B', fontSize: '0.75rem' }}>
+                        Este proyecto ya tiene un video guardado.
+                    </p>
+                ) : null}
+                {(props.selectedVideoPreview || (!props.removeDemoVideo && props.existingDemoVideoUrl)) && (
+                    <video
+                        src={props.selectedVideoPreview || props.existingDemoVideoUrl || undefined}
+                        controls
+                        preload="metadata"
+                        style={{ width: '100%', maxHeight: 220, marginTop: '0.75rem', borderRadius: 10, background: '#000', display: 'block' }}
+                    >
+                        Tu navegador no soporta video HTML5.
+                    </video>
+                )}
+                {props.hasExistingDemoVideo && !props.selectedVideoName && (
+                    <button
+                        type="button"
+                        onClick={() => props.setRemoveDemoVideo(!props.removeDemoVideo)}
+                        disabled={props.saving}
+                        style={{ marginTop: '0.65rem', border: 0, background: 'transparent', color: props.removeDemoVideo ? '#16A34A' : '#DC2626', cursor: 'pointer', padding: 0, fontWeight: 700 }}
+                    >
+                        {props.removeDemoVideo ? 'Cancelar eliminación del video' : 'Eliminar video actual'}
+                    </button>
+                )}
             </div>
             <div>
                 <label style={props.labelStyle}>Estado del proyecto</label>

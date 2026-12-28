@@ -49,6 +49,10 @@ export const ProjectDetailPage = () => {
 
   const title = project.title[lang] || project.title.es || project.slug;
   const description = project.description[lang] || project.description.es || '';
+  const fullVideoUrl = project.demoVideoUrl?.replace(
+    '/upload/',
+    '/upload/f_auto,q_auto,vc_auto/'
+  );
   const isInDevelopment = project.status === 'IN_DEVELOPMENT';
   const statusLabel = isInDevelopment
     ? lang === 'en'
@@ -97,6 +101,17 @@ export const ProjectDetailPage = () => {
           </ul>
 
           <p className="detail-card__description">{description}</p>
+
+          {fullVideoUrl && (
+            <video
+              className="detail-card__video"
+              src={fullVideoUrl}
+              controls
+              preload="metadata"
+            >
+              Tu navegador no soporta video HTML5.
+            </video>
+          )}
 
           <div className="detail-card__links">
             {project.demoUrl && (
