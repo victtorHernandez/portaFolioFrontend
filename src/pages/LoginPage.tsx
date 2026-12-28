@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../hooks/useAuthStore';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { LanguageSelector } from '../components/LanguageSelector';
 
 export const LoginPage = () => {
 
