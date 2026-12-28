@@ -60,7 +60,7 @@ export const ContactForm = ({lang = 'es'} : ContactFormProps)=>{
 
 
     return (
-        <section className="contact-section" id="contact">
+        <section className="contact-section">
             <h2>{isEn ? 'Contact' : 'Contacto'}</h2>
             <p>
                 {isEn

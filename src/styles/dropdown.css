@@ -1,0 +1,33 @@
+/* Custom Dropdown */
+/* //Estos son los botones de idiomas y projectos */
+.custom-dropdown { 
+  position: relative; 
+  min-width: 140px; 
+  
+}
+
+.custom-dropdown__trigger {
+  width: 100%; min-height: 44px; padding: 0.5rem 0.85rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer;
+  
+}
+
+.custom-dropdown__arrow { transition: transform 0.2s ease; }
+.custom-dropdown__arrow.open { transform: rotate(180deg); }
+.custom-dropdown__menu {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20;
+  list-style: none; margin: 0; padding: 0.25rem;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+.custom-dropdown__option {
+  width: 100%; min-height: 40px; padding: 0.45rem 0.7rem;
+  text-align: left; border: none; border-radius: 6px; background: transparent; cursor: pointer;
+  color: var(--text);
+}
+.custom-dropdown__option:hover, .custom-dropdown__option.active {
+  background: var(--badge-bg);
+  color: var(--text);
+}
+

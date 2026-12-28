@@ -1,0 +1,114 @@
+
+.container {
+  width: 85%;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 2vw, 1rem);
+  box-sizing: border-box;
+}
+
+.topbar {
+  width: min(1320px, calc(100% - 2rem));
+  left: 50%;
+  top: 0.5rem;
+  transform: translateX(-50%);
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  gap: 1rem;
+  position: fixed;
+  z-index: 999;
+  color: white;
+  box-sizing: border-box;
+  padding: 0.25rem 0;
+}
+
+.topbar__brand {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 2px 12px rgba(15, 23, 42, 0.55);
+  font-weight: 800;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center; 
+  gap: 0.75rem;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.32);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 800;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-sizing: border-box;
+}
+
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --badge-bg: #f1f5f9;
+  --primary: #0f172a;
+  --primary-text: #ffffff;
+  --hero-card-bg: rgba(255, 255, 255, 0.424);
+  --hero-card-text: #000000;
+  --hero-card-border: rgba(15, 23, 42, 0.12);
+  --hero-card-shadow: rgba(15, 23, 42, 0.12);
+  --hero-muted-text: #001737;
+  --hero-link-bg: rgba(255, 255, 255, 0.446);
+  --hero-link-border: rgba(15, 23, 42, 0.12);
+  --hero-presentation-text: #0f172a;
+  --hero-presentation-shadow: none;
+  --hero-accent-text: #f7f7f7;
+  --hero-bio-text: #ffffff;
+}
+
+
+
+[data-theme='dark'] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --badge-bg: #334155;
+  --primary: #f8fafc;
+  --primary-text: #ffffff;
+  --hero-card-bg: rgba(0, 0, 0, 0.466);
+  --hero-card-text: #f8fafcb4;
+  --hero-card-border: rgba(255, 255, 255, 0.027);
+  --hero-card-shadow: rgba(0, 0, 0, 0.28);
+  --hero-muted-text: rgba(248, 250, 252, 0.72);
+  --hero-link-bg: rgba(2, 0, 0, 0.853);
+  --hero-link-border: rgba(255, 255, 255, 0.305);
+  --hero-presentation-text: #ffffff;
+  --hero-presentation-shadow: 0 3px 18px rgba(0, 0, 0, 0.42);
+  --hero-accent-text: #ddd6fe;
+  --hero-bio-text: rgba(248, 250, 252, 0.82);
+}
+
+
+
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+

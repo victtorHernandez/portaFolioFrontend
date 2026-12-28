@@ -1,0 +1,134 @@
+.theme-toggle {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle:hover {
+  background: var(--badge-bg);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+  transform: translateY(-1px);
+}
+
+.theme-toggle:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid rgba(108, 99, 255, 0.28);
+  outline-offset: 3px;
+}
+
+.theme-toggle__icon {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  transform-origin: center;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.theme-toggle[data-theme='light'] .theme-toggle__sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-toggle[data-theme='light'] .theme-toggle__moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.55);
+}
+
+.theme-toggle[data-theme='dark'] .theme-toggle__sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.55);
+}
+
+.theme-toggle[data-theme='dark'] .theme-toggle__moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+[data-theme='dark'] .login-page {
+  background: #0f172a;
+}
+
+[data-theme='dark'] .login-page section {
+  background: #1e293b;
+}
+
+[data-theme='dark'] .login-page aside {
+  background-color: #0f172a;
+}
+
+[data-theme='dark'] .login-page h1,
+[data-theme='dark'] .login-page h2,
+[data-theme='dark'] .login-page p,
+[data-theme='dark'] .login-page footer {
+  color: #f8fafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-toggle__icon {
+    transition: none;
+  }
+
+  .theme-toggle:hover,
+  .theme-toggle:active {
+    transform: none;
+  }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  width: fit-content;
+}
+
+.status-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.status-badge--live {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.status-badge--live .status-badge__dot {
+  background: #10b981;
+}
+
+.status-badge--dev {
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
+}
+
+.status-badge--dev .status-badge__dot {
+  background: #f59e0b;
+}

@@ -1,0 +1,10 @@
+@import './tailwind.css';
+@import './base.css';
+@import './topbar.css';
+@import './hero.css';
+@import './gallery.css';
+@import './dropdown.css';
+@import './responsive.css';
+@import './admin.css';
+@import './theme.css';
+@import './AuthLoadingScreen.css';

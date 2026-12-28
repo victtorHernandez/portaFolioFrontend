@@ -4,6 +4,8 @@ import { GoogleLogin } from '@react-oauth/google';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../hooks/useAuthStore';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { LanguageSelector } from '../components/LanguageSelector';
 
 export const LoginPage = () => {
 
@@ -27,7 +29,8 @@ export const LoginPage = () => {
     };
 
     return (
-        <main className="min-h-screen bg-[#edf5f4] flex items-center justify-center p-4 sm:p-8">
+        
+        <main className="login-page min-h-screen bg-[#edf5f4] flex items-center justify-center p-4 sm:p-8">
 
             <section className="w-full max-w-6xl min-h-[760px] bg-white grid grid-cols-1 md:grid-cols-2 shadow-2xl shadow-slate-900/10 overflow-hidden">
 
@@ -44,6 +47,10 @@ export const LoginPage = () => {
                         {/* Encabezado */}
 
                         <header className="mb-7">
+
+                            <div className="flex items-center gap-2 position: absolute, top: 0, right: 0">
+                                <ThemeToggle />
+                            </div>  
 
                             <h1 className="text-2xl font-bold text-slate-900">
                                 Login
@@ -63,6 +70,7 @@ export const LoginPage = () => {
                         >
                             ←
                         </button>
+                        
                     </nav>
                         </header>
 

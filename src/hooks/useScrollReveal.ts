@@ -25,12 +25,12 @@ export const useScrollReveal = <T extends HTMLElement>() => {
 
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.unobserve(element);
-                }
+                setIsVisible(entry.isIntersecting);
             },
-            { threshold: 0.15 }
+            {
+                threshold: 0.15,
+                rootMargin: '0px 0px -5% 0px',
+            }
         );
 
         observer.observe(element);

@@ -30,6 +30,7 @@ const logoAliases: Record<string, string> = {
     'postgresql': 'postgresql',
 };
 
+
 const categoryKeywords: Record<TechCategory['name'], string[]> = {
     Frontend: [
         'react', 'typescript', 'javascript', 'html', 'css', 'tailwind',

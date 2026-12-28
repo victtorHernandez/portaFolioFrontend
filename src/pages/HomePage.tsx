@@ -10,10 +10,13 @@ import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
 import { VideoBackground } from '../components/VideoBackground';
 import {ThemeToggle} from '../components/ThemeToggle';
 import { buildProjectTechStack } from '../config/techStack';
+import { useAuthStore } from '../hooks/useAuthStore';
+import { useLanguage } from '../hooks/useLanguage';
+import { LanguageSelector } from '../components/LanguageSelector';
 
-const HERO_VIDEO_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/v1798323558/5791547-hd_1920_1080_24fps.mp4'
+const HERO_VIDEO_URL ='https://res.cloudinary.com/tixdsxh7/video/upload/v1798323567/157540-815078265.mp4' 
 // Agrega aquí el enlace del segundo video para el modo oscuro.
-const HERO_DARK_VIDEO_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/v1798323567/157540-815078265.mp4';
+const HERO_DARK_VIDEO_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/v1798323558/5791547-hd_1920_1080_24fps.mp4';
 
 const normalizeSkill = (skill: string) =>
     skill
@@ -23,14 +26,17 @@ const normalizeSkill = (skill: string) =>
         .replace(/[\u0300-\u036f]/g, '');
 
 export const HomePage = () =>{
+    const { status } = useAuthStore();
+    const { lang } = useLanguage();
     const [profile, setProfile] = useState<Profile | null>(null);
     const [projects, setProjects] = useState<Project[]>([]);
-    const [lang, setLang] = useState('es');
     const [search, setSearch] = useState('');
     const [selectedSkill, setSelectedSkill] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const galleryRef = useRef<HTMLElement | null>(null);
+    const contactRef = useRef<HTMLDivElement | null>(null);
+    const [isContactHighlighted, setIsContactHighlighted] = useState(false);
 
     useEffect(() =>{
         const fetchPublicData = async () =>{
@@ -41,9 +47,6 @@ export const HomePage = () =>{
                 ]);
                 setProfile(profileRes.data.profile ?? null);
                 setProjects(projectsRes.data.projects ?? []);
-                if(profileRes.data.profile?.languages?.length){
-                    setLang(profileRes.data.profile.languages[0]);
-                }
             }catch(error){
                 const axiosError = error as AxiosError;
                 if (!axiosError.response) {
@@ -83,14 +86,6 @@ export const HomePage = () =>{
     }, [projects, lang]);
 
 
-    const langOptions = useMemo(() =>{
-        const languages = profile?.languages?.length ? profile.languages : ['es'];
-        return languages.map((code) => ({
-            value: code,
-            label: code.toUpperCase(),
-        }));
-    }, [profile]);
-
     const filteredProjects = useMemo(() =>{
         const q = search.trim().toLowerCase();
         const normalizedSelectedSkill = normalizeSkill(selectedSkill);
@@ -129,6 +124,15 @@ export const HomePage = () =>{
         });
     };
 
+    const handleContactClick = () => {
+        setIsContactHighlighted(true);
+        contactRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+        window.setTimeout(() => setIsContactHighlighted(false), 1000);
+    };
+
     if(loading) return <AuthLoadingScreen type="portfolio" />
 
     if(error || !profile) return <main className="container"><p role="alert">{error || 'sin datos'}</p></main>;
@@ -143,16 +147,13 @@ export const HomePage = () =>{
 
                 
                 <div className="topbar__actions">
-                    {langOptions.length > 1 && (
-                        <CustomDropdown
-                        options={langOptions}
-                        value={lang}
-                        onChange={setLang}
-                        />
-                    )}
+                    <LanguageSelector />
                     <ThemeToggle />
-                    <Link to="/login" className="btn-link">
-                    Login
+                    <Link
+                        to={status === 'authenticated' ? '/admin' : '/login'}
+                        className="btn-link"
+                    >
+                        {status === 'authenticated' ? 'Ver perfil' : 'Login'}
                     </Link>
                 </div>
             </header>
@@ -168,7 +169,7 @@ export const HomePage = () =>{
                 <VideoBackground
                     src={HERO_VIDEO_URL}
                     darkSrc={HERO_DARK_VIDEO_URL}
-                    overlay={0.7}
+                    overlay={0.5}
                     overlayColor="#000000"
                     position="center"
                 />
@@ -186,7 +187,6 @@ export const HomePage = () =>{
                         <p className="hero__profile-role">
                             {profile.headline?.[lang] || profile.headline?.es || ''}
                         </p>
-
                         <div className="hero__links">
                             {profile.linkedinUrl && (
                                 <a
@@ -237,7 +237,6 @@ export const HomePage = () =>{
                             )}
                         </div>
                     </aside>
-
                     <div className="hero__presentation">
                         <p className="hero__eyebrow">HELLO, I'M</p>
                         <h1>{profile.fullName}</h1>
@@ -246,10 +245,14 @@ export const HomePage = () =>{
                             {profile.bio?.[lang] || profile.bio?.es || ''}
                         </p>
                         {profile.contactEmail && (
-                            <a className="hero__contact-button" href={`mailto:${profile.contactEmail}`}>
+                            <button
+                                type="button"
+                                className="hero__contact-button"
+                                onClick={handleContactClick}
+                            >
                                 {lang === 'en' ? 'Get in touch' : 'Hablemos'}
                                 <span aria-hidden="true">→</span>
-                            </a>
+                            </button>
                         )}
                     </div>
 
@@ -331,7 +334,12 @@ export const HomePage = () =>{
                 </div>
               )}
             </section>
-            <ContactForm lang={lang}/>
+            <div
+                ref={contactRef}
+                className={`contact-anchor${isContactHighlighted ? ' contact-anchor--highlight' : ''}`}
+            >
+                <ContactForm lang={lang}/>
+            </div>
         </main>
     );
 };

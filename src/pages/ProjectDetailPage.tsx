@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { portfolioApi } from '../api/portfolioApi';
 import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
+import { TechSkillBadge } from '../components/TechSkillBadge';
 import type { Project, ProjectResponse } from '../types';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { LanguageSelector } from '../components/LanguageSelector';
+import { useLanguage } from '../hooks/useLanguage';
 
 export const ProjectDetailPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const [project, setProject] = useState<Project | null>(null);
-  const [lang, setLang] = useState<'es' | 'en'>('es');
+  const { lang } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +49,14 @@ export const ProjectDetailPage = () => {
 
   const title = project.title[lang] || project.title.es || project.slug;
   const description = project.description[lang] || project.description.es || '';
+  const isInDevelopment = project.status === 'IN_DEVELOPMENT';
+  const statusLabel = isInDevelopment
+    ? lang === 'en'
+      ? 'In development'
+      : 'En desarrollo'
+    : lang === 'en'
+      ? 'Deployed'
+      : 'Desplegado';
 
   return (
     <main className="container detail-page">
@@ -52,15 +64,11 @@ export const ProjectDetailPage = () => {
         <Link to="/" className="btn-link">
           ← Volver
         </Link>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => setLang((prev) => (prev === 'es' ? 'en' : 'es'))}
-        >
-          {lang === 'es' ? 'Ver en EN' : 'Ver en ES'}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <LanguageSelector />
+          <ThemeToggle />
+        </div>
       </header>
-
       <article className="detail-card">
         <img
           src={project.coverImageUrl}
@@ -71,11 +79,20 @@ export const ProjectDetailPage = () => {
         <div className="detail-card__content">
           <h1>{title}</h1>
 
+          <span
+            className={`status-badge ${
+              isInDevelopment
+                ? 'status-badge--dev'
+                : 'status-badge--live'
+            }`}
+          >
+            <span className="status-badge__dot" aria-hidden="true" />
+            {statusLabel}
+          </span>
+
           <ul className="project-card__skills">
             {project.skills.map((skill) => (
-              <li key={skill} className="skill-badge">
-                {skill}
-              </li>
+              <TechSkillBadge key={skill} skill={skill} className="skill-badge" />
             ))}
           </ul>
 

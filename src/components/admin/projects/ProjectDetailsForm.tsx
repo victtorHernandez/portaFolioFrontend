@@ -1,0 +1,106 @@
+import type { CSSProperties } from 'react';
+import { CustomDropdown } from '../../CustomDropdown';
+import type { ProjectStatus } from '../../../types';
+import { ActionButton } from '../ActionButton';
+import { LanguageBadge } from '../AdminBadges';
+
+interface Props {
+    isMobile: boolean;
+    cardStyle: CSSProperties;
+    fieldStyle: CSSProperties;
+    labelStyle: CSSProperties;
+    saving: boolean;
+    editingId: string | null;
+    slug: string;
+    titleEs: string;
+    titleEn: string;
+    descEs: string;
+    descEn: string;
+    skillsInput: string;
+    demoUrl: string;
+    repoUrl: string;
+    published: boolean;
+    status: ProjectStatus;
+    setSlug: (value: string) => void;
+    setTitleEs: (value: string) => void;
+    setTitleEn: (value: string) => void;
+    setDescEs: (value: string) => void;
+    setDescEn: (value: string) => void;
+    setSkillsInput: (value: string) => void;
+    setDemoUrl: (value: string) => void;
+    setRepoUrl: (value: string) => void;
+    setPublished: (value: boolean) => void;
+    setStatus: (value: ProjectStatus) => void;
+    resetForm: () => void;
+}
+
+export const ProjectDetailsForm = (props: Props) => (
+    <section aria-labelledby="project-details-title" style={{ ...props.cardStyle, padding: props.isMobile ? '1.25rem' : '1.5rem' }}>
+        <div style={{ marginBottom: '1.25rem' }}>
+            <h2 id="project-details-title" style={{ margin: 0, fontSize: '1.125rem' }}>
+                {props.editingId ? 'Editar proyecto' : 'Nuevo proyecto'}
+            </h2>
+            <p style={{ margin: '0.35rem 0 0', color: '#94A3B8', fontSize: '0.8125rem' }}>Completa la información visible del proyecto.</p>
+        </div>
+        <div style={{ display: 'grid', gap: '1rem' }}>
+            <div>
+                <label htmlFor="proj-slug" style={props.labelStyle}>Slug (URL única)</label>
+                <input id="proj-slug" type="text" required placeholder="mi-proyecto-web" value={props.slug} onChange={(e) => props.setSlug(e.target.value)} disabled={props.saving} style={props.fieldStyle} />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: props.isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
+                <div>
+                    <label htmlFor="proj-title-es" style={props.labelStyle}><span>Título</span><LanguageBadge>ES</LanguageBadge></label>
+                    <input id="proj-title-es" type="text" required value={props.titleEs} onChange={(e) => props.setTitleEs(e.target.value)} disabled={props.saving} style={props.fieldStyle} placeholder="Nombre del proyecto" />
+                </div>
+                <div>
+                    <label htmlFor="proj-title-en" style={props.labelStyle}><span>Title</span><LanguageBadge>EN</LanguageBadge></label>
+                    <input id="proj-title-en" type="text" value={props.titleEn} onChange={(e) => props.setTitleEn(e.target.value)} disabled={props.saving} style={props.fieldStyle} placeholder="Project name" />
+                </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: props.isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
+                <div>
+                    <label htmlFor="proj-desc-es" style={props.labelStyle}><span>Descripción</span><LanguageBadge>ES</LanguageBadge></label>
+                    <textarea id="proj-desc-es" rows={5} required value={props.descEs} onChange={(e) => props.setDescEs(e.target.value)} disabled={props.saving} style={{ ...props.fieldStyle, minHeight: 130, resize: 'vertical', lineHeight: 1.6 }} placeholder="Describe el proyecto en español..." />
+                </div>
+                <div>
+                    <label htmlFor="proj-desc-en" style={props.labelStyle}><span>Description</span><LanguageBadge>EN</LanguageBadge></label>
+                    <textarea id="proj-desc-en" rows={5} value={props.descEn} onChange={(e) => props.setDescEn(e.target.value)} disabled={props.saving} style={{ ...props.fieldStyle, minHeight: 130, resize: 'vertical', lineHeight: 1.6 }} placeholder="Describe the project in English..." />
+                </div>
+            </div>
+            <div style={{ height: 1, background: '#EEF0F5', margin: '0.25rem 0' }} />
+            <div>
+                <label htmlFor="proj-skills" style={props.labelStyle}>Tecnologías</label>
+                <input id="proj-skills" type="text" placeholder="React, TypeScript, Node.js" value={props.skillsInput} onChange={(e) => props.setSkillsInput(e.target.value)} disabled={props.saving} style={props.fieldStyle} />
+                <p style={{ margin: '0.4rem 0 0', color: '#94A3B8', fontSize: '0.75rem' }}>Separa las tecnologías con comas.</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: props.isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
+                <div>
+                    <label htmlFor="proj-demo" style={props.labelStyle}>URL de demostración</label>
+                    <input id="proj-demo" type="url" placeholder="https://" value={props.demoUrl} onChange={(e) => props.setDemoUrl(e.target.value)} disabled={props.saving} style={props.fieldStyle} />
+                </div>
+                <div>
+                    <label htmlFor="proj-repo" style={props.labelStyle}>URL del repositorio</label>
+                    <input id="proj-repo" type="url" placeholder="https://github.com/..." value={props.repoUrl} onChange={(e) => props.setRepoUrl(e.target.value)} disabled={props.saving} style={props.fieldStyle} />
+                </div>
+            </div>
+            <div>
+                <label style={props.labelStyle}>Estado del proyecto</label>
+                <CustomDropdown
+                    options={[{ value: 'DEPLOYED', label: 'Desplegado' }, { value: 'IN_DEVELOPMENT', label: 'En desarrollo' }]}
+                    value={props.status}
+                    onChange={(value) => props.setStatus(value as ProjectStatus)}
+                />
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#334155', fontSize: '0.875rem', fontWeight: 700, cursor: 'pointer' }}>
+                <input type="checkbox" checked={props.published} onChange={(e) => props.setPublished(e.target.checked)} disabled={props.saving} style={{ width: 18, height: 18, accentColor: '#6C63FF' }} />
+                Publicado (visible en el portafolio público)
+            </label>
+        </div>
+        <div style={{ display: 'flex', justifyContent: props.isMobile ? 'stretch' : 'flex-end', flexDirection: props.isMobile ? 'column' : 'row', gap: '0.75rem', marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #EEF0F5' }}>
+            {props.editingId && <ActionButton type="button" onClick={props.resetForm} variant="secondary" disabled={props.saving} fullWidth={props.isMobile}>Cancelar edición</ActionButton>}
+            <ActionButton type="submit" disabled={props.saving} fullWidth={props.isMobile}>
+                {props.saving ? 'Guardando cambios...' : props.editingId ? 'Actualizar proyecto' : 'Crear proyecto'}
+            </ActionButton>
+        </div>
+    </section>
+);

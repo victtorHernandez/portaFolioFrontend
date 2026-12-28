@@ -20,12 +20,9 @@
 }
 
 .auth-loading__icon {
-    width: 64px;
-    height: 64px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #272044;
     border-radius: 18px;
     color: #C4B5FD;
     font-size: 28px;

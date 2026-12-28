@@ -44,6 +44,8 @@ export interface ProfileResponse {
     profile?: Profile;
 }
 
+export type ProjectStatus = 'IN_DEVELOPMENT' | 'DEPLOYED';
+
 export interface Project {
     id: string;
     slug: string;
@@ -56,6 +58,7 @@ export interface Project {
     published: boolean;
     createdAt?: string;
     updatedAt: string;
+    status: ProjectStatus;
 }
 
 

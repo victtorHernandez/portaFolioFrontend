@@ -3,21 +3,39 @@ import {
     useRef,
     useState,
     type ChangeEvent,
+    type CSSProperties,
     type FormEvent,
 } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import type { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
 
 import { portfolioApi } from '../api/portfolioApi';
 import { useAuthStore } from '../hooks/useAuthStore';
-import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
-import type { Project, ProjectResponse, ProjectsResponse } from '../types';
+import { ActionButton } from '../components/admin/ActionButton';
+import { AdminPageHeader } from '../components/admin/AdminPageHeader';
+import { AdminNavigation } from '../components/admin/AdminNavigation';
+import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
+import { ProjectCoverSection } from '../components/admin/projects/ProjectCoverSection';
+import { ProjectDetailsForm } from '../components/admin/projects/ProjectDetailsForm';
+import { ProjectList } from '../components/admin/projects/ProjectList';
+import { DeleteProjectModal } from '../components/admin/projects/DeleteProjectModal';
+import { useTheme } from '../hooks/useTheme';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { LanguageSelector } from '../components/LanguageSelector';
+import type {
+    Project,
+    ProjectResponse,
+    ProjectsResponse,
+    ProjectStatus,
+} from '../types';
 
 export const AdminProjectsPage = () => {
-    const { startLogout } = useAuthStore();
+    const { user, startLogout } = useAuthStore();
+    const { theme } = useTheme();
     const navigate = useNavigate();
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const { isMobile, isTablet } = useResponsiveLayout();
 
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
@@ -34,10 +52,14 @@ export const AdminProjectsPage = () => {
     const [published, setPublished] = useState(true);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
+    const [status, setStatus] = useState<ProjectStatus>('DEPLOYED');
     const handleLogout = () => {
         navigate('/', { replace: true });
         startLogout();
+    };
+
+    const handleViewPortfolio = () => {
+        navigate('/');
     };
     const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
     const [deleting, setDeleting] = useState(false);
@@ -92,6 +114,7 @@ export const AdminProjectsPage = () => {
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
+        setStatus('DEPLOYED')
     };
 
     const handleEditClick = (project: Project) => {
@@ -108,6 +131,7 @@ export const AdminProjectsPage = () => {
         setSelectedFile(null);
         setPreviewUrl(project.coverImageUrl);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        setStatus(project.status || 'DEPLOYED');
     };
 
     const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -156,6 +180,7 @@ export const AdminProjectsPage = () => {
         formData.append('demoUrl', demoUrl.trim());
         formData.append('repoUrl', repoUrl.trim());
         formData.append('published', String(published));
+        formData.append('status', status);
         if (selectedFile) {
             formData.append('coverImage', selectedFile);
         }
@@ -214,240 +239,152 @@ export const AdminProjectsPage = () => {
         }
     };
 
+    const pageStyle: CSSProperties = {
+        minHeight: '100vh',
+        background: theme === 'dark' ? '#0F172A' : '#F5F6FA',
+        color: theme === 'dark' ? '#F8FAFC' : '#1E293B',
+        fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        boxSizing: 'border-box',
+    };
+
+    const shellStyle: CSSProperties = {
+        maxWidth: 1180,
+        margin: '0 auto',
+        padding: isMobile ? '20px 16px 40px' : '32px 24px 56px',
+        boxSizing: 'border-box',
+    };
+
+    const cardStyle: CSSProperties = {
+        background: theme === 'dark' ? '#1E293B' : '#FFFFFF',
+        border: `1px solid ${theme === 'dark' ? '#334155' : '#E8EAF2'}`,
+        borderRadius: 16,
+        boxShadow: '0 8px 24px rgba(15, 23, 42, 0.055)',
+        boxSizing: 'border-box',
+    };
+
+    const fieldStyle: CSSProperties = {
+        width: '100%',
+        minHeight: 46,
+        boxSizing: 'border-box',
+        border: '1px solid #DDE1EA',
+        borderRadius: 10,
+        background: '#FFFFFF',
+        color: '#1E293B',
+        padding: '0.75rem 0.85rem',
+        font: 'inherit',
+        outline: 'none',
+    };
+
+    const labelStyle: CSSProperties = {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '0.5rem',
+        marginBottom: '0.5rem',
+        color: '#334155',
+        fontSize: '0.875rem',
+        fontWeight: 700,
+    };
+
+
+
     return (
-        <main className="container">
-            <header className="topbar">
-                <h1>Gestión de proyectos</h1>
-                <div className="topbar__actions">
-                    <Link to="/admin" className="btn-secondary">Perfil</Link>
-                    <Link to="/" className="btn-secondary">Ver sitio</Link>
-                    <button type="button" className="btn-secondary" onClick={handleLogout}>
-                        Cerrar sesión
-                    </button>
-                </div>
-            </header>
+        <main style={pageStyle}>
+            <div style={shellStyle}>
+                <AdminPageHeader
+                    title="Gestión de proyectos"
+                    description="Crea, edita y organiza los proyectos visibles en tu portafolio."
+                    email={user?.email}
+                    isMobile={isMobile}
+                    actions={
+                        <>
+                            <LanguageSelector />
+                            <ThemeToggle />
+                            <ActionButton onClick={handleViewPortfolio} fullWidth={isMobile}>
+                                Ver portafolio
+                            </ActionButton>
+                            <ActionButton onClick={handleLogout} variant="secondary" fullWidth={isMobile}>
+                                Cerrar sesión
+                            </ActionButton>
+                        </>
+                    }
+                />
+                <AdminNavigation active="projects" />
 
-            <section>
-                <h2>{editingId ? 'Editar proyecto' : 'Nuevo proyecto'}</h2>
-                <form className="contact-form" onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <label htmlFor="proj-slug">Slug (URL única)</label>
-                        <input
-                            id="proj-slug"
-                            type="text"
-                            required
-                            placeholder="mi-proyecto-web"
-                            value={slug}
-                            onChange={(event) => setSlug(event.target.value)}
+                <form onSubmit={handleSubmit}>
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: isMobile
+                                ? '1fr'
+                                : isTablet
+                                    ? '220px minmax(0, 1fr)'
+                                    : '280px minmax(0, 1fr)',
+                            gap: isMobile ? '1rem' : '1.25rem',
+                            alignItems: 'start',
+                        }}
+                    >
+                        <ProjectCoverSection
+                            isMobile={isMobile}
+                            cardStyle={cardStyle}
+                            previewUrl={previewUrl}
+                            saving={saving}
+                            fileInputRef={fileInputRef}
+                            onFileChange={handleFileChange}
                         />
-                    </div>
-
-                    <div className="form-row">
-                        <div className="form-group">
-                            <label htmlFor="proj-title-es">Título (ES)</label>
-                            <input
-                                id="proj-title-es"
-                                type="text"
-                                required
-                                value={titleEs}
-                                onChange={(event) => setTitleEs(event.target.value)}
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="proj-title-en">Título (EN)</label>
-                            <input
-                                id="proj-title-en"
-                                type="text"
-                                value={titleEn}
-                                onChange={(event) => setTitleEn(event.target.value)}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="form-row">
-                        <div className="form-group">
-                            <label htmlFor="proj-desc-es">Descripción (ES)</label>
-                            <textarea
-                                id="proj-desc-es"
-                                rows={4}
-                                required
-                                value={descEs}
-                                onChange={(event) => setDescEs(event.target.value)}
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="proj-desc-en">Descripción (EN)</label>
-                            <textarea
-                                id="proj-desc-en"
-                                rows={4}
-                                value={descEn}
-                                onChange={(event) => setDescEn(event.target.value)}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="form-group">
-                        <label htmlFor="proj-skills">Skills separadas por comas</label>
-                        <input
-                            id="proj-skills"
-                            type="text"
-                            placeholder="React, TypeScript, Node.js"
-                            value={skillsInput}
-                            onChange={(event) => setSkillsInput(event.target.value)}
+                        <ProjectDetailsForm
+                            isMobile={isMobile}
+                            cardStyle={cardStyle}
+                            fieldStyle={fieldStyle}
+                            labelStyle={labelStyle}
+                            saving={saving}
+                            editingId={editingId}
+                            slug={slug}
+                            titleEs={titleEs}
+                            titleEn={titleEn}
+                            descEs={descEs}
+                            descEn={descEn}
+                            skillsInput={skillsInput}
+                            demoUrl={demoUrl}
+                            repoUrl={repoUrl}
+                            published={published}
+                            status={status}
+                            setSlug={setSlug}
+                            setTitleEs={setTitleEs}
+                            setTitleEn={setTitleEn}
+                            setDescEs={setDescEs}
+                            setDescEn={setDescEn}
+                            setSkillsInput={setSkillsInput}
+                            setDemoUrl={setDemoUrl}
+                            setRepoUrl={setRepoUrl}
+                            setPublished={setPublished}
+                            setStatus={setStatus}
+                            resetForm={resetForm}
                         />
-                    </div>
-
-                    <div className="form-group">
-                        <label htmlFor="proj-demo">URL demo</label>
-                        <input
-                            id="proj-demo"
-                            type="url"
-                            placeholder="https://..."
-                            value={demoUrl}
-                            onChange={(event) => setDemoUrl(event.target.value)}
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label htmlFor="proj-repo">URL repositorio</label>
-                        <input
-                            id="proj-repo"
-                            type="url"
-                            placeholder="https://github.com/..."
-                            value={repoUrl}
-                            onChange={(event) => setRepoUrl(event.target.value)}
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label>Imagen de portada</label>
-                        {previewUrl && (
-                            <img
-                                src={previewUrl}
-                                alt="Previsualización"
-                                style={{
-                                    width: 220,
-                                    height: 130,
-                                    objectFit: 'cover',
-                                    borderRadius: 8,
-                                    display: 'block',
-                                    marginBottom: '0.5rem',
-                                }}
-                            />
-                        )}
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={handleFileChange}
-                        />
-                    </div>
-
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <input
-                            type="checkbox"
-                            checked={published}
-                            onChange={(event) => setPublished(event.target.checked)}
-                        />
-                        Publicado (visible en el portafolio público)
-                    </label>
-
-                    <div style={{ display: 'flex', gap: '0.75rem' }}>
-                        <button type="submit" className="btn-primary" disabled={saving}>
-                            {saving
-                                ? 'Guardando...'
-                                : editingId
-                                    ? 'Actualizar proyecto'
-                                    : 'Crear proyecto'}
-                        </button>
-                        {editingId && (
-                            <button type="button" className="btn-secondary" onClick={resetForm}>
-                                Cancelar edición
-                            </button>
-                        )}
                     </div>
                 </form>
-            </section>
 
-            <section style={{ marginTop: '2.5rem' }}>
-                <h2>Proyectos ({projects.length})</h2>
-                {loading ? (
-                    <AuthLoadingScreen type="projects" />
-                ) : (
-                    <div className="projects-grid">
-                        {projects.map((project) => (
-                            <article key={project.id} className="project-card">
-                                <img
-                                    src={project.coverImageUrl}
-                                    alt={project.title?.es || project.slug}
-                                    className="project-card__image"
-                                />
-                                <div className="project-card__body">
-                                    <div
-                                        style={{
-                                            display: 'flex',
-                                            justifyContent: 'space-between',
-                                            gap: '0.5rem',
-                                        }}
-                                    >
-                                        <h3>{project.title?.es || project.slug}</h3>
-                                        <span className="skills-badge">
-                                            {project.published ? 'Publicado' : 'Borrador'}
-                                        </span>
-                                    </div>
-                                    <div
-                                        style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}
-                                    >
-                                        <button
-                                            type="button"
-                                            className="btn-secondary"
-                                            onClick={() => handleEditClick(project)}
-                                        >
-                                            Editar
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="btn-danger"
-                                            onClick={() => setProjectToDelete(project)}
-                                        >
-                                            Eliminar
-                                        </button>
-                                    </div>
-                                </div>
-                            </article>
-                        ))}
-                    </div>
+                <ProjectList
+                    isMobile={isMobile}
+                    isTablet={isTablet}
+                    cardStyle={cardStyle}
+                    projects={projects}
+                    loading={loading}
+                    onEdit={handleEditClick}
+                    onDelete={setProjectToDelete}
+                />
+
+                {projectToDelete && (
+                    <DeleteProjectModal
+                        isMobile={isMobile}
+                        cardStyle={cardStyle}
+                        project={projectToDelete}
+                        deleting={deleting}
+                        onCancel={() => setProjectToDelete(null)}
+                        onConfirm={handleConfirmDelete}
+                    />
                 )}
-            </section>
-
-            {projectToDelete && (
-                <div className="modal-box">
-                    <h3>¿Eliminar proyecto?</h3>
-                    <p>
-                        Se eliminará{' '}
-                        <strong>{projectToDelete.title?.es || projectToDelete.slug}</strong>{' '}
-                        junto con su portada de Cloudinary.
-                    </p>
-                    <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
-                        <button
-                            type="button"
-                            className="btn-danger"
-                            onClick={handleConfirmDelete}
-                            disabled={deleting}
-                        >
-                            {deleting ? 'Eliminando...' : 'Sí, eliminar'}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-secondary"
-                            onClick={() => setProjectToDelete(null)}
-                            disabled={deleting}
-                        >
-                            Cancelar
-                        </button>
-                    </div>
-                </div>
-            )}
+            </div>
         </main>
     );
 };

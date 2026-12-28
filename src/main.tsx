@@ -2,8 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 
 import { PortfolioApp } from './PortfolioApp';
-import './styles.css';
-import './index.css';
+import './styles/index.css';
 
 const rootElement = document.getElementById('root');
 
