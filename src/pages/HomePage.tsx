@@ -17,6 +17,8 @@ import { LanguageSelector } from '../components/LanguageSelector';
 const HERO_VIDEO_URL ='https://res.cloudinary.com/tixdsxh7/video/upload/v1798323567/157540-815078265.mp4' 
 // Agrega aquí el enlace del segundo video para el modo oscuro.
 const HERO_DARK_VIDEO_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/v1798323558/5791547-hd_1920_1080_24fps.mp4';
+const HERO_POSTER_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/so_0,f_jpg/v1798323567/157540-815078265.jpg';
+const HERO_DARK_POSTER_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/so_0,f_jpg/v1798323558/5791547-hd_1920_1080_24fps.jpg';
 
 const normalizeSkill = (skill: string) =>
     skill
@@ -169,6 +171,8 @@ export const HomePage = () =>{
                 <VideoBackground
                     src={HERO_VIDEO_URL}
                     darkSrc={HERO_DARK_VIDEO_URL}
+                    poster={HERO_POSTER_URL}
+                    darkPoster={HERO_DARK_POSTER_URL}
                     overlay={0.5}
                     overlayColor="#000000"
                     position="center"

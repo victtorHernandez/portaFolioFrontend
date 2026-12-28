@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTheme } from '../hooks/useTheme';
 
 interface VideoBackgroundProps {
@@ -23,6 +23,8 @@ export const VideoBackground = ({
     enabled = true,
 }: VideoBackgroundProps) => {
     const { theme } = useTheme();
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
     const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
         window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     );
@@ -40,13 +42,24 @@ export const VideoBackground = ({
     const activeSrc = theme === 'dark' && darkSrc ? darkSrc : src;
     const activePoster = theme === 'dark' && darkPoster ? darkPoster : poster;
 
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+
+        video.muted = true;
+        video.load();
+        void video.play().catch(() => {
+            setFailedSrc(activeSrc);
+        });
+    }, [activeSrc]);
+
     if (!enabled || !activeSrc) {
         return null;
     }
 
     const overlayOpacity = Math.min(1, Math.max(0, overlay));
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || failedSrc === activeSrc) {
         if (!activePoster) {
             return null;
         }
@@ -92,14 +105,24 @@ export const VideoBackground = ({
         >
             <video
                 key={activeSrc}
+                ref={videoRef}
+                {...{ 'webkit-playsinline': 'true' }}
                 autoPlay
                 muted
                 loop
                 playsInline
                 poster={activePoster}
-                preload="metadata"
+                preload="auto"
                 aria-hidden="true"
                 src={activeSrc}
+                disablePictureInPicture
+                onCanPlay={() => {
+                    if (videoRef.current) {
+                        videoRef.current.muted = true;
+                        void videoRef.current.play().catch(() => setFailedSrc(activeSrc));
+                    }
+                }}
+                onError={() => setFailedSrc(activeSrc)}
                 style={{
                     width: '100%',
                     height: '100%',
