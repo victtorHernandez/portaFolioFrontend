@@ -42,15 +42,34 @@ export const VideoBackground = ({
     const activeSrc = theme === 'dark' && darkSrc ? darkSrc : src;
     const activePoster = theme === 'dark' && darkPoster ? darkPoster : poster;
 
+    const attemptPlay = () => {
+        const video = videoRef.current;
+        if (!video || document.hidden) return;
+
+        video.muted = true;
+        void video.play().catch(() => {
+            // A transient autoplay rejection is retried by loaded/canplay/visibility events.
+        });
+    };
+
     useEffect(() => {
         const video = videoRef.current;
         if (!video) return;
 
         video.muted = true;
         video.load();
-        void video.play().catch(() => {
-            setFailedSrc(activeSrc);
-        });
+        attemptPlay();
+    }, [activeSrc]);
+
+    useEffect(() => {
+        const handleVisibilityChange = () => {
+            if (!document.hidden) {
+                attemptPlay();
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
     }, [activeSrc]);
 
     if (!enabled || !activeSrc) {
@@ -116,10 +135,18 @@ export const VideoBackground = ({
                 aria-hidden="true"
                 src={activeSrc}
                 disablePictureInPicture
+                onLoadedData={attemptPlay}
                 onCanPlay={() => {
-                    if (videoRef.current) {
-                        videoRef.current.muted = true;
-                        void videoRef.current.play().catch(() => setFailedSrc(activeSrc));
+                    attemptPlay();
+                }}
+                onPlaying={() => {
+                    if (failedSrc === activeSrc) {
+                        setFailedSrc(null);
+                    }
+                }}
+                onPause={() => {
+                    if (!document.hidden) {
+                        attemptPlay();
                     }
                 }}
                 onError={() => setFailedSrc(activeSrc)}
