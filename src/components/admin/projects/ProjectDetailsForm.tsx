@@ -3,6 +3,7 @@ import { CustomDropdown } from '../../CustomDropdown';
 import type { ProjectStatus } from '../../../types';
 import { ActionButton } from '../ActionButton';
 import { LanguageBadge } from '../AdminBadges';
+import { isGifUrl } from '../../../helpers/isGifUrl';
 
 interface Props {
     isMobile: boolean;
@@ -23,9 +24,15 @@ interface Props {
     repoUrl: string;
     published: boolean;
     status: ProjectStatus;
-    selectedVideoName: string | null;
-    selectedVideoPreview: string | null;
+    selectedPresentationVideoName: string | null;
+    selectedPresentationVideoPreview: string | null;
+    selectedPresentationVideoIsGif: boolean;
+    selectedDemoVideoName: string | null;
+    selectedDemoVideoPreview: string | null;
+    removePresentationVideo: boolean;
     removeDemoVideo: boolean;
+    hasExistingPresentationVideo: boolean;
+    existingPresentationVideoUrl: string | null;
     hasExistingDemoVideo: boolean;
     existingDemoVideoUrl: string | null;
     setSlug: (value: string) => void;
@@ -40,7 +47,9 @@ interface Props {
     setRepoUrl: (value: string) => void;
     setPublished: (value: boolean) => void;
     setStatus: (value: ProjectStatus) => void;
-    onVideoChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    onPresentationVideoChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    onDemoVideoChange: (event: ChangeEvent<HTMLInputElement>) => void;
+    setRemovePresentationVideo: (value: boolean) => void;
     setRemoveDemoVideo: (value: boolean) => void;
     resetForm: () => void;
 }
@@ -89,30 +98,51 @@ export const ProjectDetailsForm = (props: Props) => (
                 </div>
             </div>
             <div>
-                <label htmlFor="proj-demo-video" style={props.labelStyle}>Video de demostración (opcional)</label>
+                <label htmlFor="proj-presentation-video" style={props.labelStyle}>Video de presentación para las cards (opcional)</label>
                 <input
-                    id="proj-demo-video"
+                    id="proj-presentation-video"
                     type="file"
-                    accept="video/mp4,video/webm,video/quicktime"
-                    onChange={props.onVideoChange}
+                    accept="image/gif,video/mp4,video/webm,video/quicktime"
+                    onChange={props.onPresentationVideoChange}
                     disabled={props.saving}
                     style={{ ...props.fieldStyle, padding: '0.55rem' }}
                 />
                 <p style={{ margin: '0.4rem 0 0', color: '#94A3B8', fontSize: '0.75rem' }}>
-                    MP4, WebM o MOV. Tamaño máximo: 50 MB.
-                    {props.selectedVideoName ? ` Archivo seleccionado: ${props.selectedVideoName}` : ''}
+                    GIF, MP4, WebM o MOV. Tamaño máximo: 50 MB.
+                    {props.selectedPresentationVideoName ? ` Archivo seleccionado: ${props.selectedPresentationVideoName}` : ''}
                 </p>
-                {(props.hasExistingDemoVideo || props.selectedVideoName) && (
+                {(props.hasExistingPresentationVideo || props.selectedPresentationVideoName) && (
                     <label style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginTop: '0.65rem', color: '#334155', fontSize: '0.8125rem' }}>
                         <input
                             type="checkbox"
-                            checked={props.removeDemoVideo}
-                            onChange={(event) => props.setRemoveDemoVideo(event.target.checked)}
-                            disabled={props.saving || Boolean(props.selectedVideoName)}
+                            checked={props.removePresentationVideo}
+                            onChange={(event) => props.setRemovePresentationVideo(event.target.checked)}
+                            disabled={props.saving || Boolean(props.selectedPresentationVideoName)}
                             style={{ width: 16, height: 16 }}
                         />
-                        Eliminar video actual
+                        Eliminar presentación actual
                     </label>
+                )}
+                {(props.selectedPresentationVideoPreview || (!props.removePresentationVideo && props.existingPresentationVideoUrl)) && (
+                    props.selectedPresentationVideoIsGif ||
+                    (!props.selectedPresentationVideoPreview &&
+                        props.existingPresentationVideoUrl &&
+                        isGifUrl(props.existingPresentationVideoUrl)) ? (
+                        <img
+                            src={props.selectedPresentationVideoPreview || props.existingPresentationVideoUrl || undefined}
+                            alt="Vista previa de presentación"
+                            style={{ width: '100%', maxHeight: 220, marginTop: '0.75rem', borderRadius: 10, objectFit: 'contain', background: '#000', display: 'block' }}
+                        />
+                    ) : (
+                        <video
+                            src={props.selectedPresentationVideoPreview || props.existingPresentationVideoUrl || undefined}
+                            controls
+                            preload="metadata"
+                            style={{ width: '100%', maxHeight: 220, marginTop: '0.75rem', borderRadius: 10, background: '#000', display: 'block' }}
+                        >
+                            Tu navegador no soporta video HTML5.
+                        </video>
+                    )
                 )}
             </div>
             <div style={{ height: 1, background: '#EEF0F5', margin: '0.25rem 0' }} />
@@ -132,27 +162,30 @@ export const ProjectDetailsForm = (props: Props) => (
                 </div>
             </div>
             <div>
-                <label htmlFor="proj-demo-video" style={props.labelStyle}>Video de demostración</label>
+                <label htmlFor="proj-demo-video" style={props.labelStyle}>Video de demo para el detalle (opcional)</label>
                 <input
                     id="proj-demo-video"
                     type="file"
                     accept="video/mp4,video/webm,video/quicktime"
-                    onChange={props.onVideoChange}
+                    onChange={props.onDemoVideoChange}
                     disabled={props.saving}
                     style={props.fieldStyle}
                 />
-                {props.selectedVideoName ? (
+                <p style={{ margin: '0.4rem 0 0', color: '#94A3B8', fontSize: '0.75rem' }}>
+                    Solo MP4, WebM o MOV. GIF no permitido. Tamaño máximo: 50 MB.
+                </p>
+                {props.selectedDemoVideoName ? (
                     <p style={{ margin: '0.5rem 0 0', color: '#64748B', fontSize: '0.75rem' }}>
-                        Seleccionado: {props.selectedVideoName}
+                        Seleccionado: {props.selectedDemoVideoName}
                     </p>
                 ) : props.hasExistingDemoVideo && !props.removeDemoVideo ? (
                     <p style={{ margin: '0.5rem 0 0', color: '#64748B', fontSize: '0.75rem' }}>
                         Este proyecto ya tiene un video guardado.
                     </p>
                 ) : null}
-                {(props.selectedVideoPreview || (!props.removeDemoVideo && props.existingDemoVideoUrl)) && (
+                {(props.selectedDemoVideoPreview || (!props.removeDemoVideo && props.existingDemoVideoUrl)) && (
                     <video
-                        src={props.selectedVideoPreview || props.existingDemoVideoUrl || undefined}
+                        src={props.selectedDemoVideoPreview || props.existingDemoVideoUrl || undefined}
                         controls
                         preload="metadata"
                         style={{ width: '100%', maxHeight: 220, marginTop: '0.75rem', borderRadius: 10, background: '#000', display: 'block' }}
@@ -160,7 +193,7 @@ export const ProjectDetailsForm = (props: Props) => (
                         Tu navegador no soporta video HTML5.
                     </video>
                 )}
-                {props.hasExistingDemoVideo && !props.selectedVideoName && (
+                {props.hasExistingDemoVideo && !props.selectedDemoVideoName && (
                     <button
                         type="button"
                         onClick={() => props.setRemoveDemoVideo(!props.removeDemoVideo)}

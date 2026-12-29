@@ -7,6 +7,7 @@ import type { Project, ProjectResponse } from '../types';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { useLanguage } from '../hooks/useLanguage';
+import { isGifUrl } from '../helpers/isGifUrl';
 
 export const ProjectDetailPage = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -49,10 +50,13 @@ export const ProjectDetailPage = () => {
 
   const title = project.title[lang] || project.title.es || project.slug;
   const description = project.description[lang] || project.description.es || '';
-  const fullVideoUrl = project.demoVideoUrl?.replace(
-    '/upload/',
-    '/upload/f_auto,q_auto,vc_auto/'
-  );
+  const demoVideoUrl = project.demoVideoUrl;
+  const fullVideoUrl = demoVideoUrl && !isGifUrl(demoVideoUrl)
+    ? demoVideoUrl.replace(
+      '/upload/',
+      '/upload/f_auto,q_auto,vc_auto/'
+    )
+    : null;
   const isInDevelopment = project.status === 'IN_DEVELOPMENT';
   const statusLabel = isInDevelopment
     ? lang === 'en'
@@ -102,7 +106,7 @@ export const ProjectDetailPage = () => {
 
           <p className="detail-card__description">{description}</p>
 
-          {fullVideoUrl && (
+          {fullVideoUrl ? (
             <video
               className="detail-card__video"
               src={fullVideoUrl}
@@ -111,6 +115,10 @@ export const ProjectDetailPage = () => {
             >
               Tu navegador no soporta video HTML5.
             </video>
+          ) : (
+            <p className="detail-card__description">
+              No hay video de demo disponible.
+            </p>
           )}
 
           <div className="detail-card__links">

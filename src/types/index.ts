@@ -53,8 +53,8 @@ export interface Project {
     description: MultiLangText;
     shortDescription?: MultiLangText | null;
     coverImageUrl: string;
+    presentationVideoUrl?: string | null;
     demoVideoUrl?: string | null;
-    demoVideoId?: string | null;
     skills: string[];
     demoUrl: string | null;
     repoUrl: string | null;

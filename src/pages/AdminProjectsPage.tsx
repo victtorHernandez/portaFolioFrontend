@@ -53,8 +53,11 @@ export const AdminProjectsPage = () => {
     const [repoUrl, setRepoUrl] = useState('');
     const [published, setPublished] = useState(true);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [selectedVideo, setSelectedVideo] = useState<File | null>(null);
-    const [selectedVideoPreview, setSelectedVideoPreview] = useState<string | null>(null);
+    const [selectedPresentationVideo, setSelectedPresentationVideo] = useState<File | null>(null);
+    const [selectedPresentationVideoPreview, setSelectedPresentationVideoPreview] = useState<string | null>(null);
+    const [selectedDemoVideo, setSelectedDemoVideo] = useState<File | null>(null);
+    const [selectedDemoVideoPreview, setSelectedDemoVideoPreview] = useState<string | null>(null);
+    const [removePresentationVideo, setRemovePresentationVideo] = useState(false);
     const [removeDemoVideo, setRemoveDemoVideo] = useState(false);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [status, setStatus] = useState<ProjectStatus>('DEPLOYED');
@@ -105,11 +108,19 @@ export const AdminProjectsPage = () => {
 
     useEffect(() => {
         return () => {
-            if (selectedVideoPreview?.startsWith('blob:')) {
-                URL.revokeObjectURL(selectedVideoPreview);
+            if (selectedPresentationVideoPreview?.startsWith('blob:')) {
+                URL.revokeObjectURL(selectedPresentationVideoPreview);
             }
         };
-    }, [selectedVideoPreview]);
+    }, [selectedPresentationVideoPreview]);
+
+    useEffect(() => {
+        return () => {
+            if (selectedDemoVideoPreview?.startsWith('blob:')) {
+                URL.revokeObjectURL(selectedDemoVideoPreview);
+            }
+        };
+    }, [selectedDemoVideoPreview]);
 
     const resetForm = () => {
         setEditingId(null);
@@ -125,8 +136,11 @@ export const AdminProjectsPage = () => {
         setRepoUrl('');
         setPublished(true);
         setSelectedFile(null);
-        setSelectedVideo(null);
-        setSelectedVideoPreview(null);
+        setSelectedPresentationVideo(null);
+        setSelectedPresentationVideoPreview(null);
+        setSelectedDemoVideo(null);
+        setSelectedDemoVideoPreview(null);
+        setRemovePresentationVideo(false);
         setRemoveDemoVideo(false);
         setPreviewUrl(null);
         if (fileInputRef.current) {
@@ -149,8 +163,11 @@ export const AdminProjectsPage = () => {
         setRepoUrl(project.repoUrl ?? '');
         setPublished(project.published);
         setSelectedFile(null);
-        setSelectedVideo(null);
-        setSelectedVideoPreview(null);
+        setSelectedPresentationVideo(null);
+        setSelectedPresentationVideoPreview(null);
+        setSelectedDemoVideo(null);
+        setSelectedDemoVideoPreview(null);
+        setRemovePresentationVideo(false);
         setRemoveDemoVideo(false);
         setPreviewUrl(project.coverImageUrl);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -176,12 +193,12 @@ export const AdminProjectsPage = () => {
         setPreviewUrl(URL.createObjectURL(file));
     };
 
-    const handleVideoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const handlePresentationVideoChange = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
-        if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
-            toast.error('Formato permitido: MP4, WebM o MOV.');
+        if (!['image/gif', 'video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
+            toast.error('Formato permitido: GIF, MP4, WebM o MOV.');
             event.target.value = '';
             return;
         }
@@ -191,8 +208,30 @@ export const AdminProjectsPage = () => {
             return;
         }
 
-        setSelectedVideo(file);
-        setSelectedVideoPreview(URL.createObjectURL(file));
+        setSelectedPresentationVideo(file);
+        setSelectedPresentationVideoPreview(URL.createObjectURL(file));
+        setRemovePresentationVideo(false);
+    };
+
+    const handleDemoVideoChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
+            toast.error(file.type === 'image/gif'
+                ? 'El video de demo no admite GIF. Usa MP4, WebM o MOV.'
+                : 'Formato permitido: MP4, WebM o MOV.');
+            event.target.value = '';
+            return;
+        }
+        if (file.size > 50 * 1024 * 1024) {
+            toast.error('El video debe pesar máximo 50 MB.');
+            event.target.value = '';
+            return;
+        }
+
+        setSelectedDemoVideo(file);
+        setSelectedDemoVideoPreview(URL.createObjectURL(file));
         setRemoveDemoVideo(false);
     };
 
@@ -231,10 +270,16 @@ export const AdminProjectsPage = () => {
         if (selectedFile) {
             formData.append('coverImage', selectedFile);
         }
-        if (selectedVideo) {
-            formData.append('demoVideo', selectedVideo);
+        if (selectedPresentationVideo) {
+            formData.append('presentationVideo', selectedPresentationVideo);
         }
-        if (removeDemoVideo) {
+        if (selectedDemoVideo) {
+            formData.append('demoVideo', selectedDemoVideo);
+        }
+        if (removePresentationVideo && !selectedPresentationVideo) {
+            formData.append('removePresentationVideo', 'true');
+        }
+        if (removeDemoVideo && !selectedDemoVideo) {
             formData.append('removeDemoVideo', 'true');
         }
 
@@ -404,9 +449,15 @@ export const AdminProjectsPage = () => {
                             repoUrl={repoUrl}
                             published={published}
                             status={status}
-                            selectedVideoName={selectedVideo?.name ?? null}
-                            selectedVideoPreview={selectedVideoPreview}
+                            selectedPresentationVideoName={selectedPresentationVideo?.name ?? null}
+                            selectedPresentationVideoPreview={selectedPresentationVideoPreview}
+                            selectedPresentationVideoIsGif={selectedPresentationVideo?.type === 'image/gif'}
+                            selectedDemoVideoName={selectedDemoVideo?.name ?? null}
+                            selectedDemoVideoPreview={selectedDemoVideoPreview}
+                            removePresentationVideo={removePresentationVideo}
                             removeDemoVideo={removeDemoVideo}
+                            hasExistingPresentationVideo={Boolean(projects.find((project) => project.id === editingId)?.presentationVideoUrl)}
+                            existingPresentationVideoUrl={projects.find((project) => project.id === editingId)?.presentationVideoUrl ?? null}
                             hasExistingDemoVideo={Boolean(projects.find((project) => project.id === editingId)?.demoVideoUrl)}
                             existingDemoVideoUrl={projects.find((project) => project.id === editingId)?.demoVideoUrl ?? null}
                             setSlug={setSlug}
@@ -421,7 +472,9 @@ export const AdminProjectsPage = () => {
                             setRepoUrl={setRepoUrl}
                             setPublished={setPublished}
                             setStatus={setStatus}
-                            onVideoChange={handleVideoChange}
+                            onPresentationVideoChange={handlePresentationVideoChange}
+                            onDemoVideoChange={handleDemoVideoChange}
+                            setRemovePresentationVideo={setRemovePresentationVideo}
                             setRemoveDemoVideo={setRemoveDemoVideo}
                             resetForm={resetForm}
                         />

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { isGifUrl } from '../helpers/isGifUrl';
 import type { Project } from '../types';
 import { TechSkillBadge } from './TechSkillBadge';
 
@@ -25,15 +26,21 @@ export const ProjectCard = ({ project, lang, index }: ProjectCardProps) => {
     const description = shortDescription.length > 160
         ? `${shortDescription.slice(0, 157).trim()}...`
         : shortDescription;
-    const previewUrl = project.demoVideoUrl?.replace(
-        '/upload/',
-        '/upload/f_auto,q_auto,vc_auto,so_0,du_6/'
-    );
+    const presentationVideoUrl = project.presentationVideoUrl;
+    const isPresentationGif = Boolean(presentationVideoUrl && isGifUrl(presentationVideoUrl));
+    const previewUrl = presentationVideoUrl && !isPresentationGif
+        ? presentationVideoUrl.replace(
+            '/upload/',
+            '/upload/f_auto,q_auto,vc_auto,so_0,du_6/'
+        )
+        : presentationVideoUrl;
 
     const handleMouseEnter = () => {
-        if (!previewUrl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!previewUrl || (!isPresentationGif && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         setIsHoveringVideo(true);
-        void videoRef.current?.play();
+        if (!isPresentationGif) {
+            void videoRef.current?.play();
+        }
     };
 
     const handleMouseLeave = () => {
@@ -68,7 +75,14 @@ export const ProjectCard = ({ project, lang, index }: ProjectCardProps) => {
                         className="project-card__image"
                         loading="lazy"
                     />
-                    {previewUrl && (
+                    {previewUrl && isPresentationGif ? (
+                        <img
+                            className={`project-card__video ${isHoveringVideo ? 'project-card__video--active' : ''}`}
+                            src={previewUrl}
+                            alt=""
+                            aria-hidden="true"
+                        />
+                    ) : previewUrl ? (
                         <video
                             ref={videoRef}
                             className={`project-card__video ${isHoveringVideo ? 'project-card__video--active' : ''}`}
@@ -78,7 +92,7 @@ export const ProjectCard = ({ project, lang, index }: ProjectCardProps) => {
                             preload="none"
                             aria-hidden="true"
                         />
-                    )}
+                    ) : null}
                     {isHoveringVideo && (
                         <span className="project-card__video-badge">
                             {lang === 'en'
