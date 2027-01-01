@@ -1,5 +1,4 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Link} from 'react-router-dom';
 import {portfolioApi} from '../api/portfolioApi';
 import { CustomDropdown } from '../components/CustomDropdown';
 import { ProjectCarousel } from '../components/ProjectCarousel';
@@ -10,7 +9,6 @@ import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
 import { VideoBackground } from '../components/VideoBackground';
 import { buildProjectTechStack } from '../config/techStack';
 import { SEARCH_ALIAS_GROUPS } from '../config/searchAliases';
-import { useAuthStore } from '../hooks/useAuthStore';
 import { useLanguage } from '../hooks/useLanguage';
 import { Topbar } from '../components/Topbar';
 
@@ -44,7 +42,6 @@ const expandSearchTerm = (term: string) => {
 };
 
 export const HomePage = () =>{
-    const { status } = useAuthStore();
     const { lang } = useLanguage();
     const [profile, setProfile] = useState<Profile | null>(null);
     const [projects, setProjects] = useState<Project[]>([]);
