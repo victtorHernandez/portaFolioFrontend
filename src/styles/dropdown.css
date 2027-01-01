@@ -13,6 +13,17 @@
   
 }
 
+.custom-dropdown__trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-dropdown__trigger-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
 .custom-dropdown__arrow { transition: transform 0.2s ease; }
 .custom-dropdown__arrow.open { transform: rotate(180deg); }
 .custom-dropdown__menu {

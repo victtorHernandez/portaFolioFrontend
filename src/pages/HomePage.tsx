@@ -53,6 +53,10 @@ export const HomePage = () =>{
     const galleryRef = useRef<HTMLElement | null>(null);
     const contactRef = useRef<HTMLDivElement | null>(null);
     const [isContactHighlighted, setIsContactHighlighted] = useState(false);
+    const [animationTrigger, setAnimationTrigger] = useState(0);
+    const [suppressScrollReveal, setSuppressScrollReveal] = useState(false);
+    const interactionTimerRef = useRef<number | null>(null);
+    const skipInitialInteractionRef = useRef(true);
 
     useEffect(() =>{
         const fetchPublicData = async () =>{
@@ -101,6 +105,23 @@ export const HomePage = () =>{
                 ? exitProgress
                 : 1 - enterProgress;
 
+            if (suppressScrollReveal) {
+                gallery.style.setProperty('--gallery-card-opacity', '1');
+                gallery.style.setProperty('--gallery-card-blur', '0px');
+                gallery.style.setProperty('--gallery-card-y', '0px');
+                gallery.style.setProperty('--gallery-card-rotation', '0deg');
+                return;
+            }
+
+            const opacity = exitProgress > 0
+                ? 1 - exitProgress
+                : enterProgress;
+            const blur = exitProgress > 0
+                ? exitProgress * 8
+                : (1 - enterProgress) * 8;
+
+            gallery.style.setProperty('--gallery-card-opacity', `${opacity}`);
+            gallery.style.setProperty('--gallery-card-blur', `${blur}px`);
             gallery.style.setProperty('--gallery-card-y', `${exitProgress > 0 ? exitProgress * -24 : (1 - enterProgress) * 36}px`);
             gallery.style.setProperty('--gallery-card-rotation', `${verticalProgress * 0.35}deg`);
         };
@@ -112,7 +133,28 @@ export const HomePage = () =>{
             window.removeEventListener('scroll', handleGalleryScroll);
             window.removeEventListener('resize', handleGalleryScroll);
         };
-    }, []);
+    }, [suppressScrollReveal]);
+
+    useEffect(() => {
+        if (skipInitialInteractionRef.current) {
+            skipInitialInteractionRef.current = false;
+            return;
+        }
+
+        setSuppressScrollReveal(true);
+        if (interactionTimerRef.current) {
+            window.clearTimeout(interactionTimerRef.current);
+        }
+        interactionTimerRef.current = window.setTimeout(() => {
+            setSuppressScrollReveal(false);
+        }, 1200);
+
+        return () => {
+            if (interactionTimerRef.current) {
+                window.clearTimeout(interactionTimerRef.current);
+            }
+        };
+    }, [search, selectedSkill]);
 
 
     const skillsOptions = useMemo(() =>{
@@ -181,6 +223,7 @@ export const HomePage = () =>{
 
         setSelectedSkill(nextSkill);
         setSearch('');
+        setAnimationTrigger((current) => current + 1);
 
         window.requestAnimationFrame(() => {
             galleryRef.current?.scrollIntoView({
@@ -206,7 +249,7 @@ export const HomePage = () =>{
     return (
         <main 
         className="container">
-            <Topbar fullName={profile.fullName} />
+            <Topbar />
             {/* Hero*/}
             <section
                 className="hero"
@@ -371,7 +414,10 @@ export const HomePage = () =>{
                     <CustomDropdown
                     options={skillsOptions}
                     value={selectedSkill}
-                    onChange={setSelectedSkill}
+                    onChange={(value) => {
+                        setSelectedSkill(value);
+                        setAnimationTrigger((current) => current + 1);
+                    }}
                     />
                 </div>
               </div>
@@ -379,6 +425,7 @@ export const HomePage = () =>{
                 projects={filteredProjects}
                 lang={lang}
                 search={search}
+                animationTrigger={animationTrigger}
                 lightBackgroundVideoUrl="https://res.cloudinary.com/tixdsxh7/video/upload/v1798517331/157540-815078265.mp4"
                 darkBackgroundVideoUrl="https://res.cloudinary.com/tixdsxh7/video/upload/v1798517398/5791547-hd_1920_1080_24fps.mp4"
               />

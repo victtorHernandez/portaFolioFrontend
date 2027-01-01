@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import '../styles/components/CustomDropdown.css';
 
 export interface DropdownOption {
@@ -12,6 +12,9 @@ interface CustomDropdownProps {
     onChange: (value: string) => void;
     placeholder?: string;
     label?: string;
+    triggerIcon?: ReactNode;
+    triggerAriaLabel?: string;
+    triggerTitle?: string;
 }
 
 export const CustomDropdown = ({
@@ -20,6 +23,9 @@ export const CustomDropdown = ({
     onChange,
     placeholder = 'Seleccionar...',
     label,
+    triggerIcon,
+    triggerAriaLabel,
+    triggerTitle,
 }: CustomDropdownProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -57,9 +63,15 @@ export const CustomDropdown = ({
                     className="custom-dropdown__trigger"
                     aria-haspopup="listbox"
                     aria-expanded={isOpen}
+                    aria-label={triggerAriaLabel}
+                    title={triggerTitle}
                     onClick={() => setIsOpen((prev) => !prev)}
             >
-                <span>{selectedOption ? selectedOption.label : placeholder}</span>
+                {triggerIcon ? (
+                    <span className="custom-dropdown__trigger-icon">{triggerIcon}</span>
+                ) : (
+                    <span>{selectedOption ? selectedOption.label : placeholder}</span>
+                )}
                 <span className={`custom-dropdown__arrow ${isOpen ? 'open' : ''}`}>
                     ⬇️
                 </span>
