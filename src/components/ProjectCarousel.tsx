@@ -187,10 +187,19 @@ export const ProjectCarousel = ({
             '';
         const presentation = videoUrl ?? project.presentationVideoUrl;
         const isGif = Boolean(presentation && isGifUrl(presentation));
+        const skillCount = (project.skills ?? []).length;
+        const contentLoad =
+            title.length + description.length + skillCount * 35;
+        const mediaSize =
+            contentLoad <= 90
+                ? 'project-carousel__card--media-large'
+                : contentLoad <= 180
+                    ? 'project-carousel__card--media-medium'
+                    : 'project-carousel__card--media-compact';
 
         return (
             <article
-                className={`project-carousel__card ${
+                className={`project-carousel__card ${mediaSize} ${
                     searchAnimationActive ? 'project-carousel__card--search' : ''
                 } ${
                     projects.length > 1 ? 'project-carousel__card--distribution' : ''

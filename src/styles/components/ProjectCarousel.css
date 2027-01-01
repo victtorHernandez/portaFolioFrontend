@@ -1,6 +1,7 @@
 .project-carousel {
     position: relative;
     width: 100vw;
+    min-height: 100svh;
     left: 50%;
     transform: translateX(-50%);
 }
@@ -9,11 +10,18 @@
     .project-carousel__set {
         grid-template-columns: minmax(0, 360px);
         grid-template-rows: repeat(2, auto);
+        gap: 0.75rem;
+        padding-bottom: 1rem;
+    }
+
+    .project-carousel__track--single .project-carousel__set {
+        grid-template-rows: auto;
     }
 }
 
 .project-carousel__viewport {
-    min-height: 38rem;
+    min-height: min(38rem, calc(100svh - 8rem));
+    height: calc(100svh - 8rem);
     display: flex;
     align-items: center;
     overflow-x: auto;
@@ -26,13 +34,19 @@
 
 .project-carousel__background {
     position: absolute;
-    top: -10rem;
+    top: -12rem;
     right: 0;
     bottom: 0;
     left: 0;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+}
+
+.project-carousel__background .video-background {
+    top: 0;
+    bottom: 0;
+    height: 100%;
 }
 
 .project-carousel__viewport::-webkit-scrollbar {
@@ -55,6 +69,7 @@
     width: 100vw;
     max-width: none;
     margin-inline: auto;
+    height: 100%;
     min-height: 100%;
     align-items: center;
 }
@@ -74,10 +89,12 @@
 
 .project-carousel__set {
     width: 100vw;
+    height: 100%;
     flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(var(--carousel-columns, 3), minmax(0, 1fr));
-    grid-template-rows: repeat(2, auto);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
     grid-auto-flow: row;
     justify-content: center;
     gap: 1rem;
@@ -90,6 +107,9 @@
 }
 
 .project-carousel__card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
     width: min(360px, calc(100% - 1rem));
     justify-self: center;
     min-width: 0;
@@ -173,16 +193,31 @@
 }
 
 .project-carousel__link {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     color: inherit;
     text-decoration: none;
 }
 
 .project-carousel__media {
     position: relative;
-    height: 150px;
+    height: clamp(88px, 16svh, 150px);
+    flex-shrink: 0;
     overflow: hidden;
     background: #0f172a;
+}
+
+.project-carousel__card--media-large .project-carousel__media {
+    height: clamp(130px, 22svh, 210px);
+}
+
+.project-carousel__card--media-medium .project-carousel__media {
+    height: clamp(88px, 16svh, 150px);
+}
+
+.project-carousel__card--media-compact .project-carousel__media {
+    height: clamp(72px, 12svh, 110px);
 }
 
 .project-carousel__media > img,
@@ -224,12 +259,18 @@
 }
 
 .project-carousel__body {
+    flex: 1;
+    min-height: 0;
     padding: 1rem;
 }
 
 .project-carousel__body h3 {
     margin: 0;
     font-size: 1rem;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .project-carousel__body p {
@@ -241,6 +282,18 @@
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
+}
+
+.project-carousel__card--media-large .project-carousel__body p {
+    -webkit-line-clamp: 4;
+}
+
+.project-carousel__card--media-medium .project-carousel__body p {
+    -webkit-line-clamp: 3;
+}
+
+.project-carousel__card--media-compact .project-carousel__body p {
+    -webkit-line-clamp: 2;
 }
 
 .project-carousel__body ul {
@@ -263,11 +316,24 @@
 
 @media (max-height: 900px) {
     .project-carousel__viewport {
-        min-height: 34rem;
+        min-height: min(34rem, calc(100svh - 7rem));
+        height: calc(100svh - 7rem);
     }
 
     .project-carousel__media {
-        height: 120px;
+        height: clamp(72px, 14svh, 120px);
+    }
+
+    .project-carousel__card--media-large .project-carousel__media {
+        height: clamp(105px, 18svh, 170px);
+    }
+
+    .project-carousel__card--media-medium .project-carousel__media {
+        height: clamp(72px, 14svh, 120px);
+    }
+
+    .project-carousel__card--media-compact .project-carousel__media {
+        height: clamp(58px, 10svh, 92px);
     }
 
     .project-carousel__body {
@@ -291,11 +357,24 @@
 
 @media (max-height: 700px) {
     .project-carousel__viewport {
-        min-height: 27rem;
+        min-height: min(27rem, calc(100svh - 6rem));
+        height: calc(100svh - 6rem);
     }
 
     .project-carousel__media {
-        height: 88px;
+        height: clamp(62px, 12svh, 88px);
+    }
+
+    .project-carousel__card--media-large .project-carousel__media {
+        height: clamp(82px, 16svh, 125px);
+    }
+
+    .project-carousel__card--media-medium .project-carousel__media {
+        height: clamp(62px, 12svh, 88px);
+    }
+
+    .project-carousel__card--media-compact .project-carousel__media {
+        height: clamp(48px, 8svh, 72px);
     }
 
     .project-carousel__body {

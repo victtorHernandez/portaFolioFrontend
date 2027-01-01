@@ -47,7 +47,7 @@
   .topbar {
     width: fit-content;
     max-width: calc(100% - 1.5rem);
-    top: 0.35rem;
+    top: calc(env(safe-area-inset-top) + 0.35rem);
     padding: 0.3rem 0.55rem;
   }
 
@@ -129,6 +129,7 @@
 
   .gallery__header {
     align-items: stretch;
+    padding-top: 1.5rem;
   }
 
   .gallery__filters,
@@ -139,6 +140,11 @@
   .gallery__filters input {
     width: 100%;
     box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .gallery__filters .custom-dropdown__trigger {
+    font-size: 16px;
   }
 
   .project-card__body {
@@ -149,6 +155,8 @@
     width: 100%;
     max-width: none;
     box-sizing: border-box;
+    margin-top: 2.5rem;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
@@ -162,6 +170,7 @@
   }
 
   .topbar {
+    top: calc(env(safe-area-inset-top) + 0.35rem);
     justify-content: center;
   }
 
@@ -217,6 +226,61 @@
 
   .gallery__filters {
     gap: 0.6rem;
+  }
+
+  .gallery__header h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .project-carousel__viewport {
+    min-height: min(27rem, calc(100svh - 5rem));
+    height: calc(100svh - 5rem);
+  }
+
+  .project-carousel__card {
+    width: min(340px, calc(100% - 1.25rem));
+    border-radius: 12px;
+  }
+
+  .project-carousel__body {
+    padding: 0.65rem;
+  }
+
+  .project-carousel__body h3 {
+    font-size: 0.84rem;
+  }
+
+  .project-carousel__body p {
+    font-size: 0.68rem;
+    line-height: 1.25;
+    -webkit-line-clamp: 2;
+  }
+
+  .project-carousel__body ul {
+    margin-top: 0.45rem;
+  }
+
+  .project-carousel__body li {
+    padding: 0.16rem 0.42rem;
+    font-size: 0.62rem;
+  }
+
+  .contact-section__visual {
+    min-height: 180px;
+  }
+
+  .contact-section__form {
+    padding: 1rem;
+  }
+
+  .contact-form {
+    gap: 0.65rem;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    font-size: 16px;
   }
 }
 
