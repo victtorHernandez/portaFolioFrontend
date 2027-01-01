@@ -56,6 +56,7 @@ export interface Project {
     presentationVideoUrl?: string | null;
     demoVideoUrl?: string | null;
     skills: string[];
+    keywords: string[];
     demoUrl: string | null;
     repoUrl: string | null;
     published: boolean;

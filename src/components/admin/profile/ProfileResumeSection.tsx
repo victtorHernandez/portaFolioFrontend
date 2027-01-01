@@ -1,6 +1,7 @@
 import type { ChangeEvent, CSSProperties, RefObject } from 'react';
 import type { Profile } from '../../../types';
 import { ActionButton } from '../ActionButton';
+import '../../../styles/components/admin/profile/ProfileResumeSection.css';
 
 interface Props {
     isMobile: boolean;

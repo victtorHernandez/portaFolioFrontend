@@ -3,6 +3,7 @@ import type { Project } from '../../../types';
 import { AuthLoadingScreen } from '../../AuthLoadingScreen';
 import { ActionButton } from '../ActionButton';
 import { StatusBadge } from '../AdminBadges';
+import '../../../styles/components/admin/projects/ProjectList.css';
 
 interface Props {
     isMobile: boolean;

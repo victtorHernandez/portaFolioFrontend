@@ -1,0 +1,38 @@
+.video-background {
+    width: 100vw;
+    height: 100%;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.video-background--contained {
+    width: 100%;
+    left: 0;
+    transform: none;
+}
+
+.video-background--poster {
+    background-image: var(--video-poster);
+    background-size: cover;
+    background-position: var(--video-position);
+}
+
+.video-background__video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: var(--video-position);
+}
+
+.video-background__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: var(--video-overlay-color);
+    opacity: var(--video-overlay-opacity);
+    pointer-events: none;
+}

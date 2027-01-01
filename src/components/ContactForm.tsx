@@ -2,11 +2,14 @@ import {useState, type FormEvent} from 'react';
 import type {AxiosError} from 'axios';
 import toast from 'react-hot-toast';
 import { portfolioApi } from '../api/portfolioApi';
+import '../styles/components/ContactForm.css';
 
 interface ContactFormProps {
     lang?: string;
 }
 
+const CONTACT_VISUAL_URL =
+    'https://res.cloudinary.com/tixdsxh7/video/upload/so_0,f_jpg/v1798323567/157540-815078265.jpg';
 
 export const ContactForm = ({lang = 'es'} : ContactFormProps)=>{
     const [name, setName] = useState('');
@@ -61,15 +64,19 @@ export const ContactForm = ({lang = 'es'} : ContactFormProps)=>{
 
     return (
         <section className="contact-section">
-            <h2>{isEn ? 'Contact' : 'Contacto'}</h2>
-            <p>
-                {isEn
-                ? 'Have a project or oportunnity  in mind? Send me a message.'
-                : '¿Tienes un proyecto o una oportunidad en mente? Enviame un mensaje'
-            }
-            </p>
+            <div className="contact-section__form">
+                <span className="contact-section__eyebrow">
+                    {isEn ? 'LET’S TALK' : 'HABLEMOS'}
+                </span>
+                <h2>{isEn ? 'Contact' : 'Contacto'}</h2>
+                <p className="contact-section__intro">
+                    {isEn
+                    ? 'Have a project or opportunity in mind? Send me a message.'
+                    : '¿Tienes un proyecto o una oportunidad en mente? Envíame un mensaje.'
+                }
+                </p>
 
-            <form className="contact-form" onSubmit={handleSubmit}>
+                <form className="contact-form" onSubmit={handleSubmit}>
                 <div className="form-group">
                     <label htmlFor="contact-name">{isEn ?  'Name' : 'Nombre'}</label>
                     <input 
@@ -121,7 +128,17 @@ export const ContactForm = ({lang = 'es'} : ContactFormProps)=>{
                         ? 'Send message'
                         : 'Enviar mensaje'}
                 </button>
-            </form>
+                </form>
+            </div>
+
+            <aside className="contact-section__visual" aria-label={isEn ? 'Contact visual' : 'Visual de contacto'}>
+                <img src={CONTACT_VISUAL_URL} alt="" aria-hidden="true" />
+                <div className="contact-section__visual-overlay" />
+                <div className="contact-section__visual-copy">
+                    <span>{isEn ? 'Available for' : 'Disponible para'}</span>
+                    <strong>{isEn ? 'New projects' : 'Nuevos proyectos'}</strong>
+                </div>
+            </aside>
         </section>
     )
 }

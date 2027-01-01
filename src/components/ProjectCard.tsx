@@ -4,6 +4,7 @@ import { useScrollReveal } from '../hooks/useScrollReveal';
 import { isGifUrl } from '../helpers/isGifUrl';
 import type { Project } from '../types';
 import { TechSkillBadge } from './TechSkillBadge';
+import '../styles/components/ProjectCard.css';
 
 interface ProjectCardProps {
     project: Project;

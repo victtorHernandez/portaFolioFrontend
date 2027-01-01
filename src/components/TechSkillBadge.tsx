@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getTechLogo } from '../config/techStack';
+import '../styles/components/TechSkillBadge.css';
 
 interface TechSkillBadgeProps {
     skill: string;

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ActionButton } from '../ActionButton';
 import { CharacterCount, LanguageBadge } from '../AdminBadges';
+import '../../../styles/components/admin/profile/ProfileDetailsForm.css';
 
 interface Props {
     isMobile: boolean;

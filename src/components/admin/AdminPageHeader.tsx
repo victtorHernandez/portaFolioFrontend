@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import '../../styles/components/admin/AdminPageHeader.css';
 
 interface AdminPageHeaderProps {
     title: string;

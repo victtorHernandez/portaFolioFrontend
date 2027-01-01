@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTheme } from '../hooks/useTheme';
+import '../styles/components/VideoBackground.css';
 
 interface VideoBackgroundProps {
     src: string;
@@ -10,7 +11,10 @@ interface VideoBackgroundProps {
     poster?: string;
     darkPoster?: string;
     enabled?: boolean;
+    fullWidth?: boolean;
 }
+
+
 
 export const VideoBackground = ({
     src,
@@ -21,6 +25,7 @@ export const VideoBackground = ({
     poster,
     darkPoster,
     enabled = true,
+    fullWidth = true,
 }: VideoBackgroundProps) => {
     const { theme } = useTheme();
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -86,25 +91,21 @@ export const VideoBackground = ({
         return (
             <div
                 aria-hidden="true"
+                className={`video-background video-background--poster ${
+                    fullWidth ? '' : 'video-background--contained'
+                }`}
                 style={{
-                    position: 'absolute',
-                    inset: 0,
-                    zIndex: 0,
-                    backgroundImage: `url("${activePoster}")`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: position,
-                    pointerEvents: 'none',
-                    overflow: 'hidden',
-                }}
+                    '--video-poster': `url("${activePoster}")`,
+                    '--video-position': position,
+                } as CSSProperties}
             >
                 {overlayOpacity > 0 && (
                     <div
+                        className="video-background__overlay"
                         style={{
-                            position: 'absolute',
-                            inset: 0,
-                            backgroundColor: overlayColor,
-                            opacity: overlayOpacity,
-                        }}
+                            '--video-overlay-color': overlayColor,
+                            '--video-overlay-opacity': overlayOpacity,
+                        } as CSSProperties}
                     />
                 )}
             </div>
@@ -114,13 +115,9 @@ export const VideoBackground = ({
     return (
         <div
             aria-hidden="true"
-            style={{
-                position: 'absolute',
-                inset: 0,
-                zIndex: 0,
-                overflow: 'hidden',
-                pointerEvents: 'none',
-            }}
+            className={`video-background ${
+                fullWidth ? '' : 'video-background--contained'
+            }`}
         >
             <video
                 key={activeSrc}
@@ -150,23 +147,16 @@ export const VideoBackground = ({
                     }
                 }}
                 onError={() => setFailedSrc(activeSrc)}
-                style={{
-                    width: '100%',
-                    height: '100%',
-                    display: 'block',
-                    objectFit: 'cover',
-                    objectPosition: position,
-                }}
+                className="video-background__video"
+                style={{ '--video-position': position } as CSSProperties}
             />
             {overlayOpacity > 0 && (
                 <div
+                    className="video-background__overlay"
                     style={{
-                        position: 'absolute',
-                        inset: 0,
-                        backgroundColor: overlayColor,
-                        opacity: overlayOpacity,
-                        pointerEvents: 'none',
-                    }}
+                        '--video-overlay-color': overlayColor,
+                        '--video-overlay-opacity': overlayOpacity,
+                    } as CSSProperties}
                 />
             )}
         </div>

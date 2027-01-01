@@ -4,6 +4,7 @@ import type { ProjectStatus } from '../../../types';
 import { ActionButton } from '../ActionButton';
 import { LanguageBadge } from '../AdminBadges';
 import { isGifUrl } from '../../../helpers/isGifUrl';
+import '../../../styles/components/admin/projects/ProjectDetailsForm.css';
 
 interface Props {
     isMobile: boolean;
@@ -20,6 +21,7 @@ interface Props {
     shortDescEs: string;
     shortDescEn: string;
     skillsInput: string;
+    keywordsInput: string;
     demoUrl: string;
     repoUrl: string;
     published: boolean;
@@ -43,6 +45,7 @@ interface Props {
     setShortDescEs: (value: string) => void;
     setShortDescEn: (value: string) => void;
     setSkillsInput: (value: string) => void;
+    setKeywordsInput: (value: string) => void;
     setDemoUrl: (value: string) => void;
     setRepoUrl: (value: string) => void;
     setPublished: (value: boolean) => void;
@@ -150,6 +153,11 @@ export const ProjectDetailsForm = (props: Props) => (
                 <label htmlFor="proj-skills" style={props.labelStyle}>Tecnologías</label>
                 <input id="proj-skills" type="text" placeholder="React, TypeScript, Node.js" value={props.skillsInput} onChange={(e) => props.setSkillsInput(e.target.value)} disabled={props.saving} style={props.fieldStyle} />
                 <p style={{ margin: '0.4rem 0 0', color: '#94A3B8', fontSize: '0.75rem' }}>Separa las tecnologías con comas.</p>
+            </div>
+            <div>
+                <label htmlFor="proj-keywords" style={props.labelStyle}>Palabras clave</label>
+                <input id="proj-keywords" type="text" placeholder="ropa, moda, tienda, ecommerce" value={props.keywordsInput} onChange={(e) => props.setKeywordsInput(e.target.value)} disabled={props.saving} style={props.fieldStyle} />
+                <p style={{ margin: '0.4rem 0 0', color: '#94A3B8', fontSize: '0.75rem' }}>Separa las palabras clave con comas. Máximo 20; 40 caracteres por palabra.</p>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: props.isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
                 <div>

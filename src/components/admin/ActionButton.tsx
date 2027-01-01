@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
+import '../../styles/components/admin/ActionButton.css';
 
 interface ActionButtonProps {
     children: ReactNode;

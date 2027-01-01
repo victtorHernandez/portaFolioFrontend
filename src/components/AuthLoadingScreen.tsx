@@ -1,5 +1,7 @@
 
 
+import '../styles/components/AuthLoadingScreen.css';
+
 export type LoadingScreenType =
     | 'auth'
     | 'profile'
@@ -31,7 +33,7 @@ export const AuthLoadingScreen = ({
         <div className="auth-loading" role="status" aria-live="polite" aria-busy="true">
             <div className="auth-loading__content">
                 <div className="auth-loading__icon">
-                    <img src="https://res.cloudinary.com/tixdsxh7/raw/upload/v1798401004/2b_sin_fondo_optimizado.apng" alt="" />
+                    <img src="https://res.cloudinary.com/tixdsxh7/raw/upload/v1798818656/2b_sin_fondo_optimizado.apng" alt="" />
                 </div>
                 <h2>Autenticando usuario</h2>
 

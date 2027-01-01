@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Project } from '../../../types';
 import { ActionButton } from '../ActionButton';
+import '../../../styles/components/admin/projects/DeleteProjectModal.css';
 
 interface Props {
     isMobile: boolean;

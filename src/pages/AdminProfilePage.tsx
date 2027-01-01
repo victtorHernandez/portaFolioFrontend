@@ -96,8 +96,8 @@ export const AdminProfilePage = () => {
     }, [previewUrl]);
 
     const handleLogout = () => {
-        navigate('/', { replace: true });
         startLogout();
+        window.location.replace('/');
     };
 
     const handleViewPortfolio = () => {

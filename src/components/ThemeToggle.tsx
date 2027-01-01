@@ -1,4 +1,5 @@
 import { useTheme } from '../hooks/useTheme';
+import '../styles/components/ThemeToggle.css';
 
 export const ThemeToggle = () => {
     const { theme, toggleTheme } = useTheme();

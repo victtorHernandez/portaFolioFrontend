@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { CSSProperties } from 'react';
+import '../../styles/components/admin/AdminNavigation.css';
 
 interface AdminNavigationProps {
     active: 'profile' | 'projects';

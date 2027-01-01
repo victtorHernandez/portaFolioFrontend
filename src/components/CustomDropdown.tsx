@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import '../styles/components/CustomDropdown.css';
 
 export interface DropdownOption {
     value: string;

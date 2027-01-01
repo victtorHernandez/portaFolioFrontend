@@ -1,5 +1,6 @@
 import type { ChangeEvent, CSSProperties, RefObject } from 'react';
 import { ActionButton } from '../ActionButton';
+import '../../../styles/components/admin/profile/ProfilePhotoSection.css';
 
 interface Props {
     isMobile: boolean;

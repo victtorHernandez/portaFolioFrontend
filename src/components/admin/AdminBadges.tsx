@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '../../styles/components/admin/AdminBadges.css';
 
 export const LanguageBadge = ({ children }: { children: ReactNode }) => (
     <span

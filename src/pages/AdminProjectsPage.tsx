@@ -49,6 +49,7 @@ export const AdminProjectsPage = () => {
     const [shortDescEs, setShortDescEs] = useState('');
     const [shortDescEn, setShortDescEn] = useState('');
     const [skillsInput, setSkillsInput] = useState('');
+    const [keywordsInput, setKeywordsInput] = useState('');
     const [demoUrl, setDemoUrl] = useState('');
     const [repoUrl, setRepoUrl] = useState('');
     const [published, setPublished] = useState(true);
@@ -62,8 +63,8 @@ export const AdminProjectsPage = () => {
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [status, setStatus] = useState<ProjectStatus>('DEPLOYED');
     const handleLogout = () => {
-        navigate('/', { replace: true });
         startLogout();
+        window.location.replace('/');
     };
 
     const handleViewPortfolio = () => {
@@ -132,6 +133,7 @@ export const AdminProjectsPage = () => {
         setShortDescEs('');
         setShortDescEn('');
         setSkillsInput('');
+        setKeywordsInput('');
         setDemoUrl('');
         setRepoUrl('');
         setPublished(true);
@@ -159,6 +161,7 @@ export const AdminProjectsPage = () => {
         setShortDescEs(project.shortDescription?.es ?? '');
         setShortDescEn(project.shortDescription?.en ?? '');
         setSkillsInput((project.skills ?? []).join(', '));
+        setKeywordsInput((project.keywords ?? []).join(', '));
         setDemoUrl(project.demoUrl ?? '');
         setRepoUrl(project.repoUrl ?? '');
         setPublished(project.published);
@@ -247,6 +250,10 @@ export const AdminProjectsPage = () => {
             .split(',')
             .map((skill) => skill.trim())
             .filter(Boolean);
+        const keywords = keywordsInput
+            .split(',')
+            .map((keyword) => keyword.trim())
+            .filter(Boolean);
 
         const formData = new FormData();
         formData.append('slug', slug.trim().toLowerCase());
@@ -263,6 +270,7 @@ export const AdminProjectsPage = () => {
             JSON.stringify({ es: shortDescEs.trim(), en: shortDescEn.trim() })
         );
         formData.append('skills', JSON.stringify(skills));
+        formData.append('keywords', JSON.stringify(keywords));
         formData.append('demoUrl', demoUrl.trim());
         formData.append('repoUrl', repoUrl.trim());
         formData.append('published', String(published));
@@ -445,6 +453,7 @@ export const AdminProjectsPage = () => {
                             shortDescEs={shortDescEs}
                             shortDescEn={shortDescEn}
                             skillsInput={skillsInput}
+                            keywordsInput={keywordsInput}
                             demoUrl={demoUrl}
                             repoUrl={repoUrl}
                             published={published}
@@ -468,6 +477,7 @@ export const AdminProjectsPage = () => {
                             setShortDescEs={setShortDescEs}
                             setShortDescEn={setShortDescEn}
                             setSkillsInput={setSkillsInput}
+                            setKeywordsInput={setKeywordsInput}
                             setDemoUrl={setDemoUrl}
                             setRepoUrl={setRepoUrl}
                             setPublished={setPublished}

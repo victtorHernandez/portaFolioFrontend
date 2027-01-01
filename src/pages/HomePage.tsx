@@ -2,23 +2,17 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {portfolioApi} from '../api/portfolioApi';
 import { CustomDropdown } from '../components/CustomDropdown';
-import { ProjectCard } from '../components/ProjectCard';
+import { ProjectCarousel } from '../components/ProjectCarousel';
 import type {Profile, ProfileResponse, Project, ProjectsResponse} from '../types';
 import type { AxiosError } from 'axios';
 import {ContactForm} from '../components/ContactForm';
 import { AuthLoadingScreen } from '../components/AuthLoadingScreen';
 import { VideoBackground } from '../components/VideoBackground';
-import {ThemeToggle} from '../components/ThemeToggle';
 import { buildProjectTechStack } from '../config/techStack';
+import { SEARCH_ALIAS_GROUPS } from '../config/searchAliases';
 import { useAuthStore } from '../hooks/useAuthStore';
 import { useLanguage } from '../hooks/useLanguage';
-import { LanguageSelector } from '../components/LanguageSelector';
-
-const HERO_VIDEO_URL ='https://res.cloudinary.com/tixdsxh7/video/upload/v1798517331/157540-815078265.mp4';
-// Agrega aquí el enlace del segundo video para el modo oscuro.
-const HERO_DARK_VIDEO_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/v1798517398/5791547-hd_1920_1080_24fps.mp4';
-const HERO_POSTER_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/so_0,f_jpg/v1798323567/157540-815078265.jpg';
-const HERO_DARK_POSTER_URL = 'https://res.cloudinary.com/tixdsxh7/video/upload/so_0,f_jpg/v1798323558/5791547-hd_1920_1080_24fps.jpg';
+import { Topbar } from '../components/Topbar';
 
 const normalizeSkill = (skill: string) =>
     skill
@@ -26,6 +20,28 @@ const normalizeSkill = (skill: string) =>
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
+
+const normalizeSearchText = (text: string) =>
+    text
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+const normalizedAliasGroups = SEARCH_ALIAS_GROUPS.map((group) =>
+    group.map(normalizeSearchText),
+);
+
+const expandSearchTerm = (term: string) => {
+    const normalizedTerm = normalizeSearchText(term);
+    const aliases = new Set([normalizedTerm]);
+    normalizedAliasGroups.forEach((group) => {
+        if (group.includes(normalizedTerm)) {
+            group.forEach((alias) => aliases.add(alias));
+        }
+    });
+    return Array.from(aliases);
+};
 
 export const HomePage = () =>{
     const { status } = useAuthStore();
@@ -36,6 +52,7 @@ export const HomePage = () =>{
     const [selectedSkill, setSelectedSkill] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const heroRef = useRef<HTMLElement | null>(null);
     const galleryRef = useRef<HTMLElement | null>(null);
     const contactRef = useRef<HTMLDivElement | null>(null);
     const [isContactHighlighted, setIsContactHighlighted] = useState(false);
@@ -64,6 +81,42 @@ export const HomePage = () =>{
         fetchPublicData();
     },[]);
 
+    useEffect(() => {
+        const handleGalleryScroll = () => {
+            const gallery = galleryRef.current;
+            if (!gallery) return;
+
+            const rect = gallery.getBoundingClientRect();
+            const viewportHeight = window.innerHeight;
+            const enterStart = viewportHeight * 0.95;
+            const enterEnd = viewportHeight * 0.35;
+            const enterProgress = Math.min(
+                1,
+                Math.max(0, (enterStart - rect.top) / (enterStart - enterEnd)),
+            );
+            const exitStart = viewportHeight * 0.55;
+            const exitEnd = viewportHeight * 0.15;
+            const exitProgress = Math.min(
+                1,
+                Math.max(0, (exitStart - rect.bottom) / (exitStart - exitEnd)),
+            );
+            const verticalProgress = exitProgress > 0
+                ? exitProgress
+                : 1 - enterProgress;
+
+            gallery.style.setProperty('--gallery-card-y', `${exitProgress > 0 ? exitProgress * -24 : (1 - enterProgress) * 36}px`);
+            gallery.style.setProperty('--gallery-card-rotation', `${verticalProgress * 0.35}deg`);
+        };
+
+        handleGalleryScroll();
+        window.addEventListener('scroll', handleGalleryScroll, { passive: true });
+        window.addEventListener('resize', handleGalleryScroll);
+        return () => {
+            window.removeEventListener('scroll', handleGalleryScroll);
+            window.removeEventListener('resize', handleGalleryScroll);
+        };
+    }, []);
+
 
     const skillsOptions = useMemo(() =>{
         const uniqueSkills = new Map<string, string>();
@@ -89,7 +142,9 @@ export const HomePage = () =>{
 
 
     const filteredProjects = useMemo(() =>{
-        const q = search.trim().toLowerCase();
+        const queryWords = normalizeSkill(search)
+            .split(/\s+/)
+            .filter(Boolean);
         const normalizedSelectedSkill = normalizeSkill(selectedSkill);
         return projects.filter((project) =>{
             const matchesSkills =
@@ -97,9 +152,21 @@ export const HomePage = () =>{
                 (project.skills ?? []).some(
                     (skill) => normalizeSkill(skill) === normalizedSelectedSkill,
                 );
-            const title = (project.title?.[lang] || project.title?.es || '').toLowerCase();
-            const desc = (project.description?.[lang] || project.description?.es || '').toLowerCase();
-            const matchesSearch = !q || title.includes(q) || desc.includes(q);
+            const searchableText = normalizeSearchText([
+                Object.values(project.title ?? {}).join(' '),
+                Object.values(project.shortDescription ?? {}).join(' '),
+                Object.values(project.description ?? {}).join(' '),
+                project.slug,
+                ...(project.skills ?? []),
+                ...(project.keywords ?? []),
+            ].join(' '));
+            const matchesSearch =
+                queryWords.length === 0 ||
+                queryWords.every((word) =>
+                    expandSearchTerm(word).some((alias) =>
+                        searchableText.includes(alias),
+                    ),
+                );
             return matchesSkills && matchesSearch;
         });
     }, [projects, selectedSkill, search, lang]);
@@ -142,42 +209,27 @@ export const HomePage = () =>{
     return (
         <main 
         className="container">
-            {/* Barra Superior*/}
-            <header className="topbar">
-                
-                <span className="topbar__brand">{profile.fullName} / Portfolio</span>
-
-                
-                <div className="topbar__actions">
-                    <LanguageSelector />
-                    <ThemeToggle />
-                    <Link
-                        to={status === 'authenticated' ? '/admin' : '/login'}
-                        className="btn-link"
-                    >
-                        {status === 'authenticated' ? 'Ver perfil' : 'Login'}
-                    </Link>
-                </div>
-            </header>
+            <Topbar fullName={profile.fullName} />
             {/* Hero*/}
             <section
                 className="hero"
+                ref={heroRef}
                 style={{
                     position: 'relative',
                     isolation: 'isolate',
-                    overflow: 'hidden',
+                    overflow: 'visible',
                 }}
             >
                 <VideoBackground
-                    src={HERO_VIDEO_URL}
-                    darkSrc={HERO_DARK_VIDEO_URL}
-                    poster={HERO_POSTER_URL}
-                    darkPoster={HERO_DARK_POSTER_URL}
+                    src="https://res.cloudinary.com/tixdsxh7/video/upload/v1798517331/157540-815078265.mp4"
+                    darkSrc="https://res.cloudinary.com/tixdsxh7/video/upload/v1798517398/5791547-hd_1920_1080_24fps.mp4"
+                    poster="https://res.cloudinary.com/tixdsxh7/video/upload/so_0,f_jpg/v1798323567/157540-815078265.jpg"
+                    darkPoster="https://res.cloudinary.com/tixdsxh7/video/upload/so_0,f_jpg/v1798323558/5791547-hd_1920_1080_24fps.jpg"
                     overlay={0.5}
                     overlayColor="#000000"
                     position="center"
                 />
-
+ 
                 <div className="hero__grid">
                     <aside className="hero__profile-card" aria-label="Perfil y redes sociales">
                         {profile.avatarUrl && (
@@ -266,14 +318,18 @@ export const HomePage = () =>{
                             <span>Tech Stack</span>
                             <span className="hero__tech-line" aria-hidden="true" />
                         </div>
-                        {projectTechStack.map((category) => (
+                        {projectTechStack.map((category, categoryIndex) => (
                             <section className="hero__tech-category" key={category.name}>
                                 <h3>{category.name}</h3>
                                 <div className="hero__tech-grid">
-                                    {category.items.map((technology) => (
+                                    {category.items.map((technology, technologyIndex) => (
                                         <button
                                             type="button"
                                             className={`hero__tech-item ${
+                                                categoryIndex === 0 && technologyIndex === 0
+                                                    ? 'hero__tech-item--hint'
+                                                    : ''
+                                            } ${
                                                 normalizeSkill(selectedSkill) === normalizeSkill(technology.name)
                                                     ? 'active'
                                                     : ''
@@ -302,6 +358,8 @@ export const HomePage = () =>{
                     
                 </div>
             </section>
+
+
             {/* Galeria de proyectos*/}
             <section className="gallery" ref={galleryRef}>
               <div className="gallery__header">
@@ -320,24 +378,15 @@ export const HomePage = () =>{
                     />
                 </div>
               </div>
-              {filteredProjects.length === 0? (
-                <p>{lang === 'en' ? 'No projects found.' : 'No se encontraron proyectos.'}</p>
-              ) : (
-                <div
-                    className="projects-grid projects-grid--animate"
-                    key={normalizeSkill(selectedSkill) || 'all-projects'}
-                >
-                        {filteredProjects.map((project, index)=>(
-                            <ProjectCard
-                            key={project.id}
-                            project={project}
-                            lang={lang}
-                            index={index}
-                            />
-                        ))}
-                </div>
-              )}
+              <ProjectCarousel
+                projects={filteredProjects}
+                lang={lang}
+                search={search}
+                lightBackgroundVideoUrl="https://res.cloudinary.com/tixdsxh7/video/upload/v1798517331/157540-815078265.mp4"
+                darkBackgroundVideoUrl="https://res.cloudinary.com/tixdsxh7/video/upload/v1798517398/5791547-hd_1920_1080_24fps.mp4"
+              />
             </section>
+
             <div
                 ref={contactRef}
                 className={`contact-anchor${isContactHighlighted ? ' contact-anchor--highlight' : ''}`}

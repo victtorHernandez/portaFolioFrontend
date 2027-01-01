@@ -17,7 +17,7 @@
   gap: 1rem;
   position: fixed;
   z-index: 999;
-  color: white;
+  color: black;
   box-sizing: border-box;
   padding: 0.25rem 0;
 }
@@ -110,5 +110,16 @@ body {
   background-color: var(--bg);
   color: var(--text);
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 

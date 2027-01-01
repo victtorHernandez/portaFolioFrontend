@@ -1,0 +1,236 @@
+.project-carousel {
+    position: relative;
+    width: 100vw;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.project-carousel__viewport {
+    min-height: 38rem;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    cursor: grab;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: pan-y;
+}
+
+.project-carousel__background {
+    position: absolute;
+    top: -10rem;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.project-carousel__viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.project-carousel--dragging {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.project-carousel__track {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: max-content;
+    margin-inline: auto;
+    min-height: 100%;
+    align-items: center;
+}
+
+.project-carousel__track--single {
+    width: 400px;
+    max-width: calc(100vw - 2rem);
+    justify-content: center;
+}
+
+.project-carousel__track--single .project-carousel__set {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    padding-right: 0;
+}
+
+.project-carousel__set {
+    display: grid;
+    grid-template-columns: repeat(var(--carousel-columns, 3), minmax(280px, 360px));
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: row;
+    gap: 1rem;
+    padding-right: 1rem;
+}
+
+.project-carousel__card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--text);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    transition:
+        transform 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+    transform:
+        translateY(var(--gallery-card-y, 0))
+        rotate(var(--gallery-card-rotation, 0));
+    transform-origin: center bottom;
+}
+
+.project-carousel__card--search {
+    animation: project-search-reveal 0.65s ease-out both;
+    animation-delay: calc(var(--search-card-index, 0) * 0.08s);
+}
+
+.project-carousel__card--distribution {
+    animation-name: project-search-distribution;
+}
+
+@keyframes project-search-reveal {
+    0% {
+        opacity: 0;
+        filter: blur(8px);
+        translate: 0 36px;
+    }
+
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        translate: 0 0;
+    }
+
+}
+
+@keyframes project-search-distribution {
+    0% {
+        opacity: 0;
+        filter: blur(8px);
+        translate: -55vw 0;
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        translate: 0 0;
+    }
+}
+
+.project-carousel__empty {
+    width: 100vw;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
+
+[data-theme='dark'] .project-carousel__card {
+    background: rgba(30, 41, 59, 0.78);
+}
+
+.project-carousel__card:hover {
+    transform:
+        translateY(calc(var(--gallery-card-y, 0px) - 5px))
+        rotate(var(--gallery-card-rotation, 0));
+    border-color: var(--primary);
+    box-shadow: 0 16px 34px rgba(108, 99, 255, 0.18);
+}
+
+.project-carousel__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.project-carousel__media {
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+    background: #0f172a;
+}
+
+.project-carousel__media > img,
+.project-carousel__presentation,
+.project-carousel__presentation > img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.project-carousel__cover,
+.project-carousel__presentation {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.22s ease;
+}
+
+.project-carousel__cover {
+    z-index: 2;
+    opacity: 0;
+}
+
+.project-carousel__cover--only {
+    opacity: 1;
+}
+
+.project-carousel__presentation {
+    z-index: 1;
+    opacity: 1;
+}
+
+.project-carousel__card:hover .project-carousel__cover {
+    opacity: 1;
+}
+
+.project-carousel__card:hover .project-carousel__presentation {
+    opacity: 0;
+}
+
+.project-carousel__body {
+    padding: 1rem;
+}
+
+.project-carousel__body h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.project-carousel__body p {
+    margin: 0.65rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+}
+
+.project-carousel__body ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-carousel__body li {
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--text);
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.project-carousel__empty {
+    margin: 0;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
